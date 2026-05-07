@@ -4,24 +4,35 @@
     "slug": "sitetrack-pro",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/icon_v2.png",
     "userInterfaceStyle": "light",
     "splash": {
+      "image": "./assets/icon_v2.png",
+      "resizeMode": "contain",
       "backgroundColor": "#1a73e8"
     },
     "assetBundlePatterns": [
       "**/*"
     ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sitetrackpro.app"
     },
     "android": {
       "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon-v2.png",
         "backgroundColor": "#1a73e8"
-      }
+      },
+      "package": "com.sitetrackpro.app",
+      "versionCode": 18
     },
     "plugins": [
       "expo-asset"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "7066597d-bc53-47d9-929a-98666aee9a66"
+      }
+    }
   }
 }

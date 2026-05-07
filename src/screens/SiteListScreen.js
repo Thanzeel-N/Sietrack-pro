@@ -1,7 +1,8 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, FlatList, Alert, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, StyleSheet } from 'react-native';
+import { showAlert } from '../utils/alert';
 import { useFocusEffect } from '@react-navigation/native';
-import { getSiteList, deleteSite } from '../storage/asyncStorage';
+import { getSiteList, deleteSite } from '../storage/realmStorage';
 import SiteCard from '../components/SiteCard';
 
 export default function SiteListScreen({ navigation }) {
@@ -15,7 +16,7 @@ export default function SiteListScreen({ navigation }) {
   useFocusEffect(useCallback(() => { loadSites(); }, []));
 
   const handleDelete = (id) => {
-    Alert.alert('Delete Site', 'Are you sure?', [
+    showAlert('Delete Site', 'Are you sure?', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -56,7 +57,7 @@ export default function SiteListScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f5f7fa' },
+  container: { flex: 1, backgroundColor: '#f5f7fa', paddingBottom: 60 },
   list: { padding: 16, paddingBottom: 80 },
   empty: { textAlign: 'center', color: '#999', marginTop: 60, fontSize: 15 },
   fab: {

@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>SiteTrack Pro – Project Documentation</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI',Arial,sans-serif; color:#1a1a1a; background:#fff; font-size:13px; line-height:1.6; }
+
+  /* ── Cover ─────────────────────── */
+  .cover {
+    background: linear-gradient(135deg,#1a73e8 0%,#0d47a1 100%);
+    color:#fff; padding:80px 60px; min-height:100vh;
+    display:flex; flex-direction:column; justify-content:center;
+  }
+  .cover h1 { font-size:52px; font-weight:900; letter-spacing:2px; margin-bottom:8px; }
+  .cover .sub { font-size:18px; opacity:.85; margin-bottom:48px; }
+  .cover .meta-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; max-width:600px; }
+  .cover .meta-card { background:rgba(255,255,255,.12); border-radius:12px; padding:18px 22px; }
+  .cover .meta-card .label { font-size:10px; text-transform:uppercase; letter-spacing:2px; opacity:.75; margin-bottom:4px; }
+  .cover .meta-card .value { font-size:16px; font-weight:700; }
+  .cover .badge { display:inline-block; background:rgba(255,255,255,.2); border-radius:20px; padding:4px 14px; font-size:11px; margin-top:6px; margin-right:6px; }
+
+  /* ── Layout ─────────────────────── */
+  .page { padding:48px 60px; max-width:960px; margin:0 auto; }
+  @media print {
+    .cover { page-break-after:always; }
+    .chapter { page-break-before:always; }
+    .no-break { page-break-inside:avoid; }
+  }
+
+  /* ── TOC ─────────────────────── */
+  .toc { background:#f8faff; border-left:4px solid #1a73e8; border-radius:0 12px 12px 0; padding:28px 32px; margin:40px 0; }
+  .toc h2 { color:#1a73e8; font-size:18px; margin-bottom:16px; }
+  .toc ol { padding-left:20px; }
+  .toc li { padding:4px 0; }
+  .toc a { color:#1a73e8; text-decoration:none; font-weight:500; }
+  .toc a:hover { text-decoration:underline; }
+  .toc .sub-toc { padding-left:20px; list-style:disc; }
+  .toc .sub-toc li { font-size:12px; color:#555; }
+
+  /* ── Chapter / Section ─────────── */
+  .chapter-header {
+    background:linear-gradient(135deg,#1a73e8,#0d47a1);
+    color:#fff; padding:32px 40px; border-radius:16px; margin:60px 0 32px;
+  }
+  .chapter-header .num { font-size:40px; font-weight:900; opacity:.3; float:right; margin-top:-8px; }
+  .chapter-header h2 { font-size:26px; font-weight:800; margin-bottom:4px; }
+  .chapter-header p { opacity:.85; font-size:14px; }
+
+  h3 { font-size:17px; font-weight:700; color:#0d47a1; margin:32px 0 10px; border-bottom:2px solid #e8f0fe; padding-bottom:6px; }
+  h4 { font-size:14px; font-weight:700; color:#1a73e8; margin:20px 0 6px; }
+  p { margin-bottom:10px; color:#333; }
+
+  /* ── Function Cards ─────────────── */
+  .fn-card {
+    background:#fff; border:1px solid #e3eaf7; border-radius:12px;
+    margin-bottom:16px; overflow:hidden;
+  }
+  .fn-card .fn-header {
+    background:#f0f6ff; padding:12px 18px;
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  }
+  .fn-name { font-family:'Courier New',monospace; font-size:14px; font-weight:700; color:#1a73e8; }
+  .fn-file { font-size:10px; color:#888; background:#e8eef7; padding:2px 8px; border-radius:10px; font-family:monospace; }
+  .tag { font-size:10px; padding:2px 8px; border-radius:10px; font-weight:700; text-transform:uppercase; }
+  .tag-storage { background:#e8f5e9; color:#2e7d32; }
+  .tag-calc { background:#fff3e0; color:#e65100; }
+  .tag-ui { background:#f3e5f5; color:#7b1fa2; }
+  .tag-util { background:#e0f2f1; color:#00695c; }
+  .tag-pdf { background:#fce4ec; color:#c62828; }
+  .fn-card .fn-body { padding:14px 18px; }
+  .fn-desc { color:#444; margin-bottom:8px; }
+
+  /* ── Tables ─────────────────────── */
+  table { width:100%; border-collapse:collapse; margin:12px 0 20px; font-size:12px; }
+  th { background:#1a73e8; color:#fff; padding:9px 14px; text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.5px; }
+  td { padding:8px 14px; border-bottom:1px solid #eef0f5; vertical-align:top; }
+  tr:nth-child(even) td { background:#f8faff; }
+  .col-name { font-family:'Courier New',monospace; color:#1a73e8; font-weight:600; }
+  .col-type { color:#888; font-size:11px; font-family:monospace; }
+
+  /* ── Code blocks ─────────────────── */
+  .code { background:#1e1e2e; color:#cdd6f4; border-radius:10px; padding:16px 20px; margin:10px 0; font-family:'Courier New',monospace; font-size:12px; overflow-x:auto; }
+  .code .kw { color:#89b4fa; }
+  .code .fn { color:#a6e3a1; }
+  .code .str { color:#f38ba8; }
+  .code .cm { color:#6c7086; font-style:italic; }
+  .code .num { color:#fab387; }
+
+  /* ── Data flow boxes ─────────────── */
+  .flow { background:#f8faff; border:1px solid #c5d5f5; border-radius:12px; padding:20px 24px; margin:16px 0; }
+  .flow .step { display:flex; align-items:flex-start; gap:14px; margin-bottom:14px; }
+  .flow .step:last-child { margin-bottom:0; }
+  .flow .step-num { background:#1a73e8; color:#fff; border-radius:50%; width:26px; height:26px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; flex-shrink:0; margin-top:1px; }
+  .flow .step-content .step-title { font-weight:700; color:#1a73e8; font-size:13px; }
+  .flow .step-content .step-desc { color:#555; font-size:12px; margin-top:2px; }
+  .flow .arrow { text-align:center; color:#1a73e8; font-size:18px; margin:4px 0 4px 40px; }
+
+  /* ── Schema cards ─────────────────── */
+  .schema-card { border:1px solid #e3eaf7; border-radius:12px; margin-bottom:20px; overflow:hidden; }
+  .schema-card .schema-header { background:#1a73e8; color:#fff; padding:12px 18px; }
+  .schema-card .schema-header .schema-name { font-family:monospace; font-size:16px; font-weight:700; }
+  .schema-card .schema-header .schema-pk { font-size:10px; opacity:.8; margin-top:2px; }
+  .schema-tag { display:inline-block; font-size:10px; background:rgba(255,255,255,.25); padding:1px 8px; border-radius:8px; margin-left:8px; }
+
+  /* ── Callout boxes ─────────────────── */
+  .callout { border-radius:10px; padding:14px 18px; margin:16px 0; display:flex; gap:12px; }
+  .callout-warn { background:#fff8e1; border-left:4px solid #f9a825; }
+  .callout-bug { background:#fce4ec; border-left:4px solid #c62828; }
+  .callout-info { background:#e8f5e9; border-left:4px solid #2e7d32; }
+  .callout-note { background:#e8eaf6; border-left:4px solid #3949ab; }
+  .callout-icon { font-size:18px; flex-shrink:0; margin-top:1px; }
+  .callout-text { color:#444; font-size:12px; }
+  .callout-text strong { color:#111; display:block; margin-bottom:3px; font-size:13px; }
+
+  /* ── Nav bar ─────────────────────── */
+  .topnav { background:#0d47a1; padding:10px 60px; position:sticky; top:0; z-index:100; display:flex; gap:16px; }
+  .topnav a { color:rgba(255,255,255,.8); text-decoration:none; font-size:12px; font-weight:600; }
+  .topnav a:hover { color:#fff; }
+
+  /* ── Section divider ─────────────── */
+  .divider { border:none; border-top:2px solid #e8f0fe; margin:40px 0; }
+  .pill { display:inline-block; background:#e8f0fe; color:#1a73e8; border-radius:20px; padding:3px 12px; font-size:11px; font-weight:700; margin:2px; }
+  .pill-green { background:#e8f5e9; color:#2e7d32; }
+  .pill-orange { background:#fff3e0; color:#e65100; }
+  .pill-red { background:#fce4ec; color:#c62828; }
+  .pill-purple { background:#f3e5f5; color:#7b1fa2; }
+
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:16px 0; }
+  .mini-card { background:#f8faff; border:1px solid #dce8f7; border-radius:10px; padding:14px 16px; }
+  .mini-card h5 { font-size:13px; color:#1a73e8; margin-bottom:6px; }
+  .mini-card p { font-size:12px; color:#555; margin:0; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════ COVER -->
+<div class="cover">
+  <h1>SiteTrack Pro</h1>
+  <p class="sub">Complete Project Documentation — Developer Reference</p>
+  <div class="meta-grid">
+    <div class="meta-card"><div class="label">Company</div><div class="value">Assaqf Technical Services L.L.C</div></div>
+    <div class="meta-card"><div class="label">Version</div><div class="value">1.0.0 (versionCode 16)</div></div>
+    <div class="meta-card"><div class="label">Platform</div><div class="value">React Native / Expo SDK 54</div></div>
+    <div class="meta-card"><div class="label">Database</div><div class="value">Realm v20 (local on-device)</div></div>
+  </div>
+  <div style="margin-top:32px;">
+    <span class="badge">React Native 0.81.5</span>
+    <span class="badge">Expo SDK 54</span>
+    <span class="badge">Realm v20</span>
+    <span class="badge">React Navigation v7</span>
+    <span class="badge">expo-print / expo-sharing</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ TOC -->
+<div class="page">
+  <div class="toc" id="toc">
+    <h2>📋 Table of Contents</h2>
+    <ol>
+      <li><a href="#arch">App Architecture Overview</a></li>
+      <li><a href="#nav">Navigation Structure</a></li>
+      <li><a href="#storage">Storage Layer — Realm Database</a>
+        <ul class="sub-toc">
+          <li>Schemas (realmConfig.js)</li>
+          <li>CRUD Functions (realmStorage.js)</li>
+        </ul>
+      </li>
+      <li><a href="#screens">Screens</a>
+        <ul class="sub-toc">
+          <li>DashboardScreen</li>
+          <li>StaffListScreen / AddEditStaffScreen</li>
+          <li>AttendanceScreen + AttendanceCard</li>
+          <li>SiteListScreen / CreateSiteScreen / AssignStaffScreen</li>
+          <li>SiteBillScreen</li>
+          <li>StaffReportScreen</li>
+          <li>ScheduleSiteScreen</li>
+        </ul>
+      </li>
+      <li><a href="#calc">Calculation Utilities</a></li>
+      <li><a href="#pdf">PDF Export Service</a></li>
+      <li><a href="#alert">Alert Utility</a></li>
+      <li><a href="#dataflow">Data Flow Diagrams</a></li>
+      <li><a href="#known">Known Issues &amp; Notes</a></li>
+    </ol>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ 1. ARCHITECTURE -->
+<div class="page" id="arch">
+  <div class="chapter-header">
+    <span class="num">01</span>
+    <h2>App Architecture Overview</h2>
+    <p>High-level structure of the SiteTrack Pro codebase</p>
+  </div>
+
+  <p>SiteTrack Pro is a <strong>React Native (Expo) mobile application</strong> for construction site management. It runs entirely on-device with no backend server — all data is stored locally using <strong>Realm</strong> (a mobile-first embedded database).</p>
+
+  <div class="grid2">
+    <div class="mini-card">
+      <h5>📁 Project Root</h5>
+      <p><code>App.js</code> — entry point, navigation setup, Realm init<br>
+      <code>app.json</code> — Expo config (package name, icons, version)<br>
+      <code>eas.json</code> — EAS Build profiles (debug, preview, production)<br>
+      <code>package.json</code> — dependencies</p>
+    </div>
+    <div class="mini-card">
+      <h5>📁 src/screens/</h5>
+      <p>One file per screen. Each screen is a React component that reads from Realm on focus and renders data. No Redux or Context — all state is local.</p>
+    </div>
+    <div class="mini-card">
+      <h5>📁 src/storage/</h5>
+      <p><code>realmConfig.js</code> — Schema definitions + Realm config<br>
+      <code>realmStorage.js</code> — All CRUD functions (exported API)<br>
+      <code>asyncStorage.js</code> — Deprecated shim (re-exports Realm funcs)</p>
+    </div>
+    <div class="mini-card">
+      <h5>📁 src/utils/ &amp; src/services/</h5>
+      <p><code>calculations.js</code> — Pure math functions (salary, OT, TA, bill)<br>
+      <code>alert.js</code> — Cross-platform alert wrapper<br>
+      <code>pdfService.js</code> — HTML→PDF generation &amp; sharing</p>
+    </div>
+  </div>
+
+  <h3>Technology Stack</h3>
+  <table>
+    <tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr>
+    <tr><td>UI Framework</td><td>React Native 0.81.5</td><td>Cross-platform mobile UI</td></tr>
+    <tr><td>Build Tool</td><td>Expo SDK 54 + EAS</td><td>Build, OTA updates, APK generation</td></tr>
+    <tr><td>Navigation</td><td>React Navigation v7 (Native Stack)</td><td>Screen-to-screen navigation</td></tr>
+    <tr><td>Database</td><td>Realm v20 (local)</td><td>On-device persistent storage, ACID transactions</td></tr>
+    <tr><td>PDF Export</td><td>expo-print + expo-sharing</td><td>Generate HTML → PDF → Share</td></tr>
+    <tr><td>State Management</td><td>React useState + useFocusEffect</td><td>Local screen state; refresh on tab focus</td></tr>
+  </table>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ 2. NAVIGATION -->
+<div class="page chapter" id="nav">
+  <div class="chapter-header">
+    <span class="num">02</span>
+    <h2>Navigation Structure</h2>
+    <p>Defined in App.js using React Navigation Native Stack</p>
+  </div>
+
+  <p>All screens are registered in a single <strong>Native Stack Navigator</strong> in <code>App.js</code>. There are no tabs — everything is a push/pop stack from the Dashboard.</p>
+
+  <table>
+    <tr><th>Route Name</th><th>Screen Component</th><th>Title</th><th>Entry Point</th></tr>
+    <tr><td class="col-name">Dashboard</td><td>DashboardScreen</td><td>Hidden (custom UI)</td><td>App launch</td></tr>
+    <tr><td class="col-name">StaffList</td><td>StaffListScreen</td><td>Staff</td><td>Dashboard tile</td></tr>
+    <tr><td class="col-name">AddEditStaff</td><td>AddEditStaffScreen</td><td>Staff Details</td><td>StaffList → + or edit</td></tr>
+    <tr><td class="col-name">Attendance</td><td>AttendanceScreen</td><td>Attendance</td><td>Dashboard tile</td></tr>
+    <tr><td class="col-name">SiteList</td><td>SiteListScreen</td><td>Sites</td><td>Dashboard tile</td></tr>
+    <tr><td class="col-name">CreateSite</td><td>CreateSiteScreen</td><td>Site Details</td><td>SiteList → + or edit</td></tr>
+    <tr><td class="col-name">AssignStaff</td><td>AssignStaffScreen</td><td>Assign Staff</td><td>SiteCard button</td></tr>
+    <tr><td class="col-name">StaffReport</td><td>StaffReportScreen</td><td>Staff Report</td><td>Dashboard tile</td></tr>
+    <tr><td class="col-name">SiteBill</td><td>SiteBillScreen</td><td>Site Bill</td><td>Dashboard tile</td></tr>
+    <tr><td class="col-name">ScheduleSite</td><td>ScheduleSiteScreen</td><td>Schedule Site</td><td>Dashboard tile</td></tr>
+  </table>
+
+  <div class="callout callout-note">
+    <span class="callout-icon">💡</span>
+    <div class="callout-text">
+      <strong>App startup — Realm pre-warming</strong>
+      App.js calls <code>getRealm()</code> in a <code>useEffect</code> on mount. This opens the Realm database file immediately so the first screen navigation doesn't wait for Realm to initialize cold.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ 3. STORAGE -->
+<div class="page chapter" id="storage">
+  <div class="chapter-header">
+    <span class="num">03</span>
+    <h2>Storage Layer — Realm Database</h2>
+    <p>realmConfig.js (schemas) + realmStorage.js (CRUD API)</p>
+  </div>
+
+  <!-- 3.1 Schemas -->
+  <h3>3.1 Database Schemas (realmConfig.js)</h3>
+  <p>All schemas are defined as ES6 classes extending <code>Realm.Object</code>. The Realm database is opened as a singleton and reused across the app.</p>
+
+  <div class="schema-card no-break">
+    <div class="schema-header">
+      <span class="schema-name">Staff</span>
+      <span class="schema-tag">Top-level</span>
+      <div class="schema-pk">Primary Key: id</div>
+    </div>
+    <table>
+      <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td class="col-name">id</td><td class="col-type">string (PK)</td><td>UUID generated by generateId(). Unique per staff member.</td></tr>
+      <tr><td class="col-name">name</td><td class="col-type">string</td><td>Full name of the staff member.</td></tr>
+      <tr><td class="col-name">phone</td><td class="col-type">string</td><td>Phone number (optional, for contact).</td></tr>
+      <tr><td class="col-name">dailySalary</td><td class="col-type">double</td><td>Per-day wage in ₹. Used in all salary calculations.</td></tr>
+    </table>
+  </div>
+
+  <div class="schema-card no-break">
+    <div class="schema-header">
+      <span class="schema-name">Site</span>
+      <span class="schema-tag">Top-level</span>
+      <div class="schema-pk">Primary Key: siteId</div>
+    </div>
+    <table>
+      <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td class="col-name">siteId</td><td class="col-type">string (PK)</td><td>UUID. Unique per site.</td></tr>
+      <tr><td class="col-name">siteName</td><td class="col-type">string</td><td>Human-readable site name (e.g. "Tower A").</td></tr>
+      <tr><td class="col-name">startDate</td><td class="col-type">string YYYY-MM-DD</td><td>Site start date. Drives expense month-key and the "started" lock logic.</td></tr>
+      <tr><td class="col-name">endDate</td><td class="col-type">string YYYY-MM-DD</td><td>Planned end date (empty if ongoing).</td></tr>
+      <tr><td class="col-name">assignedStaff</td><td class="col-type">list&lt;string&gt;</td><td>Array of Staff IDs assigned to this site.</td></tr>
+      <tr><td class="col-name">transportAllowance</td><td class="col-type">double</td><td>Fixed transport allowance for this site in ₹.</td></tr>
+      <tr><td class="col-name">siteKm</td><td class="col-type">double</td><td>Distance in km — used to auto-fill TA km on attendance entry.</td></tr>
+      <tr><td class="col-name">siteDefaultTaRate</td><td class="col-type">double</td><td>Rate per km (₹/km) — auto-fills TA rate on attendance entry.</td></tr>
+      <tr><td class="col-name">quotationAmount</td><td class="col-type">double</td><td>Contract value from client. Used to calculate Profit/Loss.</td></tr>
+      <tr><td class="col-name">isFinished</td><td class="col-type">bool</td><td>True when site is marked as finished — bill becomes read-only.</td></tr>
+      <tr><td class="col-name">isClosed</td><td class="col-type">bool</td><td>True when permanently closed — cannot be reopened at all.</td></tr>
+      <tr><td class="col-name">finishedDate</td><td class="col-type">string YYYY-MM-DD</td><td>Date the site was marked finished.</td></tr>
+    </table>
+  </div>
+
+  <div class="schema-card no-break">
+    <div class="schema-header">
+      <span class="schema-name">AttendanceRecord</span>
+      <span class="schema-tag">Top-level</span>
+      <div class="schema-pk">Primary Key: _id (composite: "YYYY-MM-DD_staffId")</div>
+    </div>
+    <table>
+      <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td class="col-name">_id</td><td class="col-type">string (PK)</td><td>Composite key: date + "_" + staffId. Guarantees one record per staff per day.</td></tr>
+      <tr><td class="col-name">date</td><td class="col-type">string YYYY-MM-DD</td><td>The attendance date.</td></tr>
+      <tr><td class="col-name">staffId</td><td class="col-type">string</td><td>Reference to Staff.id.</td></tr>
+      <tr><td class="col-name">status</td><td class="col-type">string</td><td>"Present" | "Half Day" | "Absent". Drives salary calculation.</td></tr>
+      <tr><td class="col-name">otHours</td><td class="col-type">double</td><td>Overtime hours worked this day. Formula: otHours × (dailySalary/8).</td></tr>
+      <tr><td class="col-name">taKm</td><td class="col-type">double</td><td>Travel kilometres for this day. Auto-filled from site's siteKm.</td></tr>
+      <tr><td class="col-name">taRate</td><td class="col-type">double</td><td>Rate per km for this day. Auto-filled from site's siteDefaultTaRate.</td></tr>
+      <tr><td class="col-name">siteName</td><td class="col-type">string</td><td>Name of site the staff worked at. Used to link attendance to site bill.</td></tr>
+      <tr><td class="col-name">advance</td><td class="col-type">double</td><td>Cash advance paid to staff on this day. Deducted from net salary.</td></tr>
+      <tr><td class="col-name">sitePurchaseAmount</td><td class="col-type">double</td><td>Amount spent by staff on-site (purchases). Added to net salary as reimbursement.</td></tr>
+    </table>
+  </div>
+
+  <div class="schema-card no-break">
+    <div class="schema-header">
+      <span class="schema-name">SiteExpense</span>
+      <span class="schema-tag">Top-level</span>
+      <div class="schema-pk">Primary Key: _id (composite: "siteId_month" e.g. "abc123_2026-04")</div>
+    </div>
+    <p style="padding:12px 18px;color:#555;font-size:12px;">Container for all non-salary costs of a site. Each site gets one expense document per month-key. Contains 7 embedded lists:</p>
+    <table>
+      <tr><th>Embedded List</th><th>Schema</th><th>Purpose</th></tr>
+      <tr><td class="col-name">foodEntries</td><td class="col-type">FoodEntry[]</td><td>Food/meals cost entries {id, date, amount}</td></tr>
+      <tr><td class="col-name">transportEntries</td><td class="col-type">TransportEntry[]</td><td>Vehicle/transport cost entries {id, date, amount}</td></tr>
+      <tr><td class="col-name">materialEntries</td><td class="col-type">MaterialEntry[]</td><td>Material purchases {id, name, amount, qty, rate, date, isCredit}</td></tr>
+      <tr><td class="col-name">extraCosts</td><td class="col-type">ExtraCost[]</td><td>Miscellaneous costs {id, reason, amount}</td></tr>
+      <tr><td class="col-name">materialReturns</td><td class="col-type">MaterialReturn[]</td><td>Returned materials (subtracted from bill) {id, name, amount, qty, rate, date}</td></tr>
+      <tr><td class="col-name">siteAdvances</td><td class="col-type">SiteAdvanceEntry[]</td><td>Advance payments received from client {id, date, amount}</td></tr>
+      <tr><td class="col-name">shopPayments</td><td class="col-type">ShopPayment[]</td><td>Payments made to shops/suppliers against credit {id, date, amount}</td></tr>
+    </table>
+  </div>
+
+  <div class="schema-card no-break">
+    <div class="schema-header">
+      <span class="schema-name">Schedule</span>
+      <span class="schema-tag">Top-level</span>
+      <div class="schema-pk">Primary Key: date (YYYY-MM-DD)</div>
+    </div>
+    <table>
+      <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      <tr><td class="col-name">date</td><td class="col-type">string (PK)</td><td>The schedule date. One schedule document per day.</td></tr>
+      <tr><td class="col-name">assignments</td><td class="col-type">ScheduleAssignment[]</td><td>Each entry: {staffId, siteId} — which staff is on which site that day.</td></tr>
+    </table>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- 3.2 realmStorage.js functions -->
+  <h3>3.2 Storage Functions (realmStorage.js)</h3>
+  <p>All functions are synchronous Realm operations wrapped as exports. Screens call these directly — no async/await needed for reads, but the app uses <code>await</code> consistently for future compatibility.</p>
+
+  <h4>Singleton &amp; Helper</h4>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">getRealm()</span><span class="fn-file">realmStorage.js</span><span class="tag tag-storage">storage</span></div>
+    <div class="fn-body">
+      <p class="fn-desc">Opens the Realm database using <code>realmConfig</code> on first call and returns the shared instance. On subsequent calls, returns the cached <code>_realm</code> variable. Reopens automatically if Realm was closed. Called from <code>App.js</code> on app start to pre-warm the connection.</p>
+    </div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">toPlain(obj)</span><span class="fn-file">realmStorage.js</span><span class="tag tag-util">internal</span></div>
+    <div class="fn-body">
+      <p class="fn-desc">Converts a live Realm object to a plain JavaScript object using <code>JSON.parse(JSON.stringify(obj))</code>. This is critical — screens must never hold references to live Realm objects outside of a write transaction. All storage functions convert before returning.</p>
+    </div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">toArray(results)</span><span class="fn-file">realmStorage.js</span><span class="tag tag-util">internal</span></div>
+    <div class="fn-body">
+      <p class="fn-desc">Converts a Realm Results collection to a plain JS array by mapping each item through <code>toPlain()</code>. Used by all list-returning functions.</p>
+    </div>
+  </div>
+
+  <h4>Staff CRUD</h4>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">getStaffList()</span><span class="fn-file">realmStorage.js</span><span class="tag tag-storage">read</span></div>
+    <div class="fn-body"><p class="fn-desc">Returns all Staff objects sorted alphabetically by name. Used in AttendanceScreen, StaffListScreen, StaffReportScreen, SiteBillScreen, AssignStaffScreen.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">addStaff(staff)</span><span class="fn-file">realmStorage.js</span><span class="tag tag-storage">write</span></div>
+    <div class="fn-body"><p class="fn-desc">Creates a new Staff record. The <code>id</code> must be pre-generated by <code>generateId()</code> in the screen. Throws if duplicate id.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">updateStaff(updatedStaff)</span><span class="fn-file">realmStorage.js</span><span class="tag tag-storage">write</span></div>
+    <div class="fn-body"><p class="fn-desc">Updates an existing Staff record using <code>Realm.UpdateMode.Modified</code> — only changed fields are written to disk. Matches by <code>id</code> primary key.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">deleteStaff(id)</span><span class="fn-file">realmStorage.js</span><span class="tag tag-storage">write</span></div>
+    <div class="fn-body"><p class="fn-desc">Deletes the Staff object with the given id from Realm. Does NOT cascade-delete attendance records — historical records remain.</p></div>
+  </div>
+
+  <h4>Attendance CRUD</h4>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">attendanceId(date, staffId)</span><span class="fn-file">realmStorage.js</span><span class="tag tag-util">internal</span></div>
+    <div class="fn-body"><p class="fn-desc">Builds the composite primary key string: <code>"2026-05-07_abc123"</code>. Used by upsert and toAttendanceRealm.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">toAttendanceRealm(record)</span><span class="fn-file">realmStorage.js</span><span class="tag tag-util">internal</span></div>
+    <div class="fn-body"><p class="fn-desc">Converts a plain attendance object from the UI into the Realm-shaped object — adds the <code>_id</code> composite key and normalises all numeric fields with <code>Number()</code> to prevent type errors.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">getAttendanceRecords()</span><span class="fn-file">realmStorage.js</span><span class="tag tag-storage">read</span></div>
+    <div class="fn-body"><p class="fn-desc">Returns ALL attendance records sorted by date descending (newest first). Used in SiteBillScreen and AttendanceScreen's "latest site" lookup. Can be a large dataset — screened by filters in calling code.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">getAttendanceByDate(date)</span><span class="fn-file">realmStorage.js</span><span class="tag tag-storage">read</span></div>
+    <div class="fn-body"><p class="fn-desc">Returns all attendance records for a specific date string. Used in AttendanceScreen to load today's (or a past day's) records.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">getAttendanceByMonth(year, month)</span><span class="fn-file">realmStorage.js</span><span class="tag tag-storage">read</span></div>
+    <div class="fn-body"><p class="fn-desc">Returns attendance records for a specific month using a Realm <code>BEGINSWITH</code> query on the date string. Handles both padded ("2026-05") and unpadded ("2026-5") month formats for legacy data compatibility. Used in StaffReportScreen.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">upsertAttendance(record)</span><span class="fn-file">realmStorage.js</span><span class="tag tag-storage">write</span></div>
+    <div class="fn-body"><p class="fn-desc">Insert or Update a single attendance record. Uses <code>Realm.UpdateMode.Modified</code> — if a record for that date+staffId already exists, it is updated; otherwise a new one is created. This is the core attendance save function called from AttendanceCard.</p></div>
+  </div>
+
+  <h4>Site CRUD</h4>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">getSiteList()</span><span class="fn-file">realmStorage.js</span><span class="tag tag-storage">read</span></div>
+    <div class="fn-body"><p class="fn-desc">Returns all Site objects sorted by siteName alphabetically. Used across almost every screen.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">addSite(site)</span><span class="fn-file">realmStorage.js</span><span class="tag tag-storage">write</span></div>
+    <div class="fn-body"><p class="fn-desc">Creates a new Site record. The <code>siteId</code> must be pre-generated. Called from CreateSiteScreen on new site creation.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">updateSite(updatedSite)</span><span class="fn-file">realmStorage.js</span><span class="tag tag-storage">write</span></div>
+    <div class="fn-body"><p class="fn-desc">Updates an existing Site record. Used everywhere: editing site info, assigning staff, marking as finished/closed, updating quotation amount.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">deleteSite(id)</span><span class="fn-file">realmStorage.js</span><span class="tag tag-storage">write</span></div>
+    <div class="fn-body"><p class="fn-desc">Deletes a Site by siteId. Does NOT delete associated SiteExpense records — those remain orphaned in Realm.</p></div>
+  </div>
+
+  <h4>Site Expenses</h4>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">expenseId(siteId, month)</span><span class="fn-file">realmStorage.js</span><span class="tag tag-util">internal</span></div>
+    <div class="fn-body"><p class="fn-desc">Builds the SiteExpense primary key: <code>"siteId_2026-04"</code>. Month key is derived from site's startDate. This allows each site to have separate expense buckets per month.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">toExpensePayload(siteId, month, source)</span><span class="fn-file">realmStorage.js</span><span class="tag tag-util">internal</span></div>
+    <div class="fn-body"><p class="fn-desc">Converts a plain expense JS object into the full Realm-shaped payload including all 7 embedded lists. Handles null/undefined source safely (defaults to empty object). All numeric fields are coerced with <code>Number()</code>. Called by both getSiteExpenses (creation) and saveSiteExpenses (update).</p>
+      <div class="callout callout-bug"><span class="callout-icon">🐛</span><div class="callout-text"><strong>Bug Fixed</strong> Originally had <code>source = {}</code> as default parameter — JS ignores defaults when <code>null</code> is explicitly passed, causing crashes. Fixed to <code>source = source || {}</code>.</div></div>
+    </div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">collectLegacyExpenseMonths(source)</span><span class="fn-file">realmStorage.js</span><span class="tag tag-util">internal</span></div>
+    <div class="fn-body"><p class="fn-desc">Scans all entries in a legacy expense object and collects the unique month-keys found in their dates. Used during one-time migration from the old "all" expense key to the per-month keying system. Returns a <code>Set</code> of month strings.
+      <div class="callout callout-bug"><span class="callout-icon">🐛</span><div class="callout-text"><strong>Bug Fixed</strong> Same null-default issue as toExpensePayload. Fixed to <code>source = source || {}</code>.</div></div>
+    </p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">getSiteExpenses(siteId, month)</span><span class="fn-file">realmStorage.js</span><span class="tag tag-storage">read</span></div>
+    <div class="fn-body">
+      <p class="fn-desc">The most complex storage function. Returns the expense document for a site+month combination as a plain JS object. If the document does not exist yet, it:</p>
+      <ol style="padding-left:20px;color:#444;font-size:12px;margin:8px 0;">
+        <li>Checks for a legacy <code>siteId_all</code> document (old AsyncStorage format)</li>
+        <li>If legacy found with single-month data → migrates it to the correct month key and deletes the old record</li>
+        <li>Creates a brand-new empty SiteExpense document for this site+month</li>
+        <li>Returns the new document as a plain JS object</li>
+      </ol>
+    </div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">saveSiteExpenses(expenses)</span><span class="fn-file">realmStorage.js</span><span class="tag tag-storage">write</span></div>
+    <div class="fn-body"><p class="fn-desc">Replaces the entire SiteExpense document for a site+month. Uses <code>Realm.UpdateMode.All</code> which completely overwrites all embedded lists. This is a full replace, not a merge — the caller must provide the complete updated expense object. Returns the saved expense after write.</p></div>
+  </div>
+
+  <h4>Schedule CRUD</h4>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">getScheduleByDate(date)</span><span class="fn-file">realmStorage.js</span><span class="tag tag-storage">read</span></div>
+    <div class="fn-body"><p class="fn-desc">Returns the Schedule for a given date. If no schedule exists, returns <code>{date, assignments:[]}</code> — never null.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">saveScheduleByDate(schedule)</span><span class="fn-file">realmStorage.js</span><span class="tag tag-storage">write</span></div>
+    <div class="fn-body"><p class="fn-desc">Creates or fully replaces the Schedule for a date. Uses <code>Realm.UpdateMode.All</code>. The assignments array is replaced entirely — any previous assignments are overwritten.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ 4. SCREENS -->
+<div class="page chapter" id="screens">
+  <div class="chapter-header">
+    <span class="num">04</span>
+    <h2>Screens</h2>
+    <p>All UI screens — functions, state, and behaviour explained</p>
+  </div>
+
+  <!-- Dashboard -->
+  <h3>4.1 DashboardScreen</h3>
+  <p>The home screen. Displays 6 navigation tiles. Counts staff and sites live from Realm on every focus (via <code>useFocusEffect</code>).</p>
+  <table>
+    <tr><th>State</th><th>Type</th><th>Purpose</th></tr>
+    <tr><td class="col-name">staffCount</td><td class="col-type">number</td><td>Total staff in Realm — shown on tile</td></tr>
+    <tr><td class="col-name">siteCount</td><td class="col-type">number</td><td>Total sites in Realm — shown on tile</td></tr>
+  </table>
+  <p>No write operations. Pure read + navigate.</p>
+
+  <!-- AddEditStaff -->
+  <h3>4.2 AddEditStaffScreen</h3>
+  <p>Create or edit a single staff member. Receives optional <code>route.params.staff</code> — if present, it's edit mode; if absent, it's create mode.</p>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">handleSave()</span><span class="fn-file">AddEditStaffScreen.js</span><span class="tag tag-ui">screen</span></div>
+    <div class="fn-body"><p class="fn-desc">Validates name (non-empty) and dailySalary (valid number). Builds staffObj with <code>generateId()</code> for new staff. Calls <code>addStaff()</code> or <code>updateStaff()</code> based on isEdit flag, then navigates back.</p></div>
+  </div>
+
+  <!-- Attendance -->
+  <h3>4.3 AttendanceScreen</h3>
+  <p>Daily attendance entry screen. Shows all staff for the selected date. Supports date navigation (past only — cannot mark future). Each staff member gets an <code>AttendanceCard</code> component.</p>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">loadData(currentDate)</span><span class="fn-file">AttendanceScreen.js</span><span class="tag tag-ui">screen</span></div>
+    <div class="fn-body">
+      <p class="fn-desc">Fetches 4 datasets in parallel using <code>Promise.all</code>: staff list, today's records, site list, all records. Builds two lookup maps:</p>
+      <ul style="padding-left:20px;color:#444;font-size:12px;margin:6px 0;">
+        <li><strong>siteMap</strong> — staffId → their most recently used site name (pre-fills the site picker)</li>
+        <li><strong>taRateMap</strong> — staffId → their most recently used TA rate (pre-fills the rate field)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">handleUpdate(data)</span><span class="fn-file">AttendanceScreen.js</span><span class="tag tag-ui">screen</span></div>
+    <div class="fn-body"><p class="fn-desc">Received from AttendanceCard when user changes any field. Calls <code>upsertAttendance()</code> to save. Additionally, if a site was selected and the staff member is not yet in <code>site.assignedStaff</code>, auto-assigns them to that site via <code>updateSite()</code>.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">changeDate(offset)</span><span class="fn-file">AttendanceScreen.js</span><span class="tag tag-ui">screen</span></div>
+    <div class="fn-body"><p class="fn-desc">Moves the selected date forward (+1) or backward (-1) by one day. Blocks forward navigation past today. Re-triggers <code>loadData</code> via the <code>useFocusEffect</code> dependency on <code>date</code>.</p></div>
+  </div>
+
+  <h4>AttendanceCard Component</h4>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">emitChange(overrides)</span><span class="fn-file">AttendanceCard.js</span><span class="tag tag-ui">component</span></div>
+    <div class="fn-body"><p class="fn-desc">Collects all current field values (status, OT, TA km, TA rate, advance, site purchase, site name) into one data object and calls <code>onUpdate(data)</code>. Any field in <code>overrides</code> replaces the current state value — used when auto-fill needs to immediately emit updated TA values alongside the status change.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">attemptAutoFillTA(status, siteName, overrides, isSiteChange)</span><span class="fn-file">AttendanceCard.js</span><span class="tag tag-ui">component</span></div>
+    <div class="fn-body"><p class="fn-desc">When a staff member is marked Present or Half Day, automatically fills TA km and TA rate from the selected site's <code>siteKm</code> and <code>siteDefaultTaRate</code>. On a site change (<code>isSiteChange=true</code>), always overwrites both values. On a status change, only fills if fields are currently empty.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">handleStatusChange(s)</span><span class="fn-file">AttendanceCard.js</span><span class="tag tag-ui">component</span></div>
+    <div class="fn-body"><p class="fn-desc">Toggles status — tapping the currently selected status clears it (sets to null). Triggers auto-fill TA check and emits the change.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">handleSiteSelect(name)</span><span class="fn-file">AttendanceCard.js</span><span class="tag tag-ui">component</span></div>
+    <div class="fn-body"><p class="fn-desc">Called when user picks a site from the dropdown. If site cleared, resets TA fields to empty. If site selected, triggers auto-fill of both TA km and rate (always overwrites, since this is an explicit site change).</p></div>
+  </div>
+
+  <!-- Site screens -->
+  <h3>4.4 SiteListScreen / CreateSiteScreen / AssignStaffScreen</h3>
+  <p><strong>SiteListScreen</strong> — displays all sites as SiteCards with delete and navigate-to-edit. FAB navigates to CreateSite.</p>
+  <p><strong>CreateSiteScreen</strong> — create or edit a site. Has month-change protection: once a site has started (<code>startDate ≤ today</code>), its start date month cannot be changed (prevents expense key mismatch).</p>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">handleSave() — CreateSiteScreen</span><span class="fn-file">CreateSiteScreen.js</span><span class="tag tag-ui">screen</span></div>
+    <div class="fn-body">
+      <p class="fn-desc">Validates name and start date. Checks three conditions:</p>
+      <ul style="padding-left:20px;color:#444;font-size:12px;margin:6px 0;">
+        <li>If site has <strong>started</strong> and month is being changed → block with error</li>
+        <li>If site is not started and month changes → sets <code>isFinished=false</code>, clears <code>finishedDate</code> (safe reset)</li>
+        <li>Calls <code>addSite()</code> or <code>updateSite()</code></li>
+      </ul>
+    </div>
+  </div>
+  <p><strong>AssignStaffScreen</strong> — checkbox list of all staff. Shows who is currently assigned. On save, calls <code>updateSite({...site, assignedStaff: selected})</code>.</p>
+
+  <!-- SiteBill -->
+  <h3>4.5 SiteBillScreen</h3>
+  <p>The most complex screen. Shows a cost breakdown for every site. Has two view modes: a compact list card view and an expanded full-detail view. All expense entries can be added, deleted, or edited from here.</p>
+
+  <div class="callout callout-warn">
+    <span class="callout-icon">⚠️</span>
+    <div class="callout-text">
+      <strong>Current Behaviour — Month Filter Active</strong>
+      The <code>loadData</code> function filters attendance by <code>isDateInMonth(r.date, monthKey)</code> where monthKey = the site's start month. This means only salary from the start month is counted. Salary from subsequent months is ignored. This was previously fixed but the fix was undone — see Known Issues.
+    </div>
+  </div>
+
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">getSiteExpenseMonthKey(site)</span><span class="fn-file">SiteBillScreen.js</span><span class="tag tag-util">local helper</span></div>
+    <div class="fn-body"><p class="fn-desc">Returns the month key for a site's expense storage. Priority: site.startDate month → today's month → "all". This key determines which SiteExpense document is loaded for the site.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">toMonthKey(dateValue)</span><span class="fn-file">SiteBillScreen.js</span><span class="tag tag-util">local helper</span></div>
+    <div class="fn-body"><p class="fn-desc">Parses a YYYY-MM-DD string and returns a normalised "YYYY-MM" month key with zero-padded month. Returns "" if input is invalid.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">hasSiteStarted(site)</span><span class="fn-file">SiteBillScreen.js</span><span class="tag tag-util">local helper</span></div>
+    <div class="fn-body"><p class="fn-desc">Returns true if site.startDate ≤ today. Used to lock the Reset button — once a site has started it cannot be reset.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">loadData()</span><span class="fn-file">SiteBillScreen.js</span><span class="tag tag-ui">screen</span></div>
+    <div class="fn-body">
+      <p class="fn-desc">Core data load function. For each site:</p>
+      <ol style="padding-left:20px;color:#444;font-size:12px;margin:6px 0;">
+        <li>Determines the monthKey from site's startDate</li>
+        <li>Filters attendance records to this site + this month + after startDate</li>
+        <li>For each assigned staff, calculates salary/OT/TA totals</li>
+        <li>Loads SiteExpense from Realm and totals all expense categories</li>
+        <li>Calculates totalBill, profitLoss, balanceToCollect, shopBalance</li>
+        <li>Builds the dailyStaff count array for the detail view</li>
+        <li>Pushes all into the <code>bills</code> state array</li>
+      </ol>
+    </div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">resolveExpenseMonthKey(siteId)</span><span class="fn-file">SiteBillScreen.js</span><span class="tag tag-ui">screen</span></div>
+    <div class="fn-body"><p class="fn-desc">Finds the monthKey for a site — first checks the in-memory <code>bills</code> state (fast path), falls back to a Realm read. Used in all modal save handlers to ensure expenses are saved to the correct month bucket.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">handleAddEntry()</span><span class="fn-file">SiteBillScreen.js</span><span class="tag tag-ui">screen</span></div>
+    <div class="fn-body"><p class="fn-desc">Handles the "Add" button in the entry modal. Routes to the correct expense list based on <code>modalType</code> (food, transport, material, extra, materialReturn, siteAdvance, shopPayment, quotation). For quotation it updates the Site record directly via <code>updateSite()</code>; for all others it appends to the expense document and calls <code>saveSiteExpenses()</code>.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">handleDeleteEntry(siteId, type, entryId)</span><span class="fn-file">SiteBillScreen.js</span><span class="tag tag-ui">screen</span></div>
+    <div class="fn-body"><p class="fn-desc">Removes a single entry from an expense list by filtering out the matching id. Saves the modified expense document back to Realm and refreshes the screen.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">handleBatchSave()</span><span class="fn-file">SiteBillScreen.js</span><span class="tag tag-ui">screen</span></div>
+    <div class="fn-body"><p class="fn-desc">Saves multiple material entries at once from the batch material modal. Filters rows where both qty and rate are &gt;0, calculates amount = qty × rate, appends all to materialEntries in one save call.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">handleFinishSite(site) / handleCloseSite(site)</span><span class="fn-file">SiteBillScreen.js</span><span class="tag tag-ui">screen</span></div>
+    <div class="fn-body"><p class="fn-desc"><strong>Finish</strong> toggles <code>isFinished</code> — marks site as complete (bill read-only) or reopens it. <strong>Close Permanently</strong> sets both <code>isFinished=true</code> and <code>isClosed=true</code> — this is irreversible and locks the site forever.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">handleResetMonthBill(site)</span><span class="fn-file">SiteBillScreen.js</span><span class="tag tag-ui">screen</span></div>
+    <div class="fn-body"><p class="fn-desc">Deletes all expense entries for this site+month by saving an empty expense document. Only allowed if site has not started yet (hasSiteStarted returns false). Blocked for closed sites.</p></div>
+  </div>
+
+  <!-- StaffReport -->
+  <h3>4.6 StaffReportScreen</h3>
+  <p>Monthly per-staff salary report with attendance calendar. Has a month/year picker (← →). Shows each staff member's summary + a full attendance calendar grid. Supports individual and all-staff PDF export.</p>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">loadData()</span><span class="fn-file">StaffReportScreen.js</span><span class="tag tag-ui">screen</span></div>
+    <div class="fn-body"><p class="fn-desc">Fetches all staff + attendance for the selected year/month using <code>getAttendanceByMonth()</code>. For each staff member, filters their records and runs <code>calculateStaffMonthlySalary()</code>. The result is an array of <code>{staff, summary, records}</code> objects shown in the list.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">grandTotals</span><span class="fn-file">StaffReportScreen.js</span><span class="tag tag-util">computed</span></div>
+    <div class="fn-body"><p class="fn-desc">Computed via <code>reduce()</code> across all staff reports — sums totalSalary, totalBase, totalOT, totalTA, totalKm, totalAdvance, totalSitePurchase across all staff for the selected month. Displayed at the bottom of the list and included in the all-staff PDF.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">renderCalendar(staffRecords)</span><span class="fn-file">StaffReportScreen.js</span><span class="tag tag-ui">render</span></div>
+    <div class="fn-body"><p class="fn-desc">Builds the attendance calendar grid inside the staff modal. Calculates the first day of the month, creates day-number cells coloured by status (green=Present, orange=Half Day, red=Absent, grey=no data). Shows OT hours as a small overlay number.</p></div>
+  </div>
+
+  <!-- Schedule -->
+  <h3>4.7 ScheduleSiteScreen</h3>
+  <p>Daily schedule planner — assign staff to sites for any date. Past dates are view-only. Future dates can be edited freely.</p>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">assignStaffToSite(staffId, siteId)</span><span class="fn-file">ScheduleSiteScreen.js</span><span class="tag tag-ui">screen</span></div>
+    <div class="fn-body"><p class="fn-desc">Adds or updates an assignment in local state only. If <code>siteId</code> is null, removes the assignment. Does not save to Realm — user must press Save button.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">handleSave()</span><span class="fn-file">ScheduleSiteScreen.js</span><span class="tag tag-ui">screen</span></div>
+    <div class="fn-body"><p class="fn-desc">Calls <code>saveScheduleByDate({date, assignments})</code> to persist the current assignments. Blocked for past dates (<code>isPast</code> guard).</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">siteSummary (computed)</span><span class="fn-file">ScheduleSiteScreen.js</span><span class="tag tag-util">computed</span></div>
+    <div class="fn-body"><p class="fn-desc">Derives a summary grouping staff by site: <code>[{site, staffNames[]}]</code>. Shown as quick summary cards at the top. Also passed to <code>exportSchedulePDF()</code>.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ 5. CALCULATIONS -->
+<div class="page chapter" id="calc">
+  <div class="chapter-header">
+    <span class="num">05</span>
+    <h2>Calculation Utilities</h2>
+    <p>src/utils/calculations.js — all pure math functions</p>
+  </div>
+
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">calculateDailySalary(dailySalary)</span><span class="fn-file">calculations.js</span><span class="tag tag-calc">math</span></div>
+    <div class="fn-body"><p class="fn-desc">Returns the full daily wage for a Present day. Formula: <code>Number(dailySalary) || 0</code>. Handles NaN/null input safely.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">calculateHalfDaySalary(dailySalary)</span><span class="fn-file">calculations.js</span><span class="tag tag-calc">math</span></div>
+    <div class="fn-body"><p class="fn-desc">Returns 50% of the daily salary for a Half Day. Formula: <code>dailySalary / 2</code>.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">calculateOTPay(dailySalary, otHours)</span><span class="fn-file">calculations.js</span><span class="tag tag-calc">math</span></div>
+    <div class="fn-body">
+      <p class="fn-desc">Calculates overtime pay. Assumes an 8-hour working day, so the hourly rate is <code>dailySalary / 8</code>.</p>
+      <div class="code">OT Pay = otHours × (dailySalary ÷ 8)</div>
+    </div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">calculateTravelAllowance(km, rate)</span><span class="fn-file">calculations.js</span><span class="tag tag-calc">math</span></div>
+    <div class="fn-body">
+      <p class="fn-desc">Calculates travel allowance. Typical rates: ₹3, ₹3.5, or ₹4 per km.</p>
+      <div class="code">TA = km × rate</div>
+    </div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">calculateRecordPay(record, dailySalary)</span><span class="fn-file">calculations.js</span><span class="tag tag-calc">math</span></div>
+    <div class="fn-body"><p class="fn-desc">Computes all pay components for a single attendance record. Returns <code>{basePay, otPay, taPay, purchasePay, total}</code>. The <code>purchasePay</code> is <code>sitePurchaseAmount</code> — a reimbursement added to total pay.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">calculateStaffMonthlySalary(dailySalary, records)</span><span class="fn-file">calculations.js</span><span class="tag tag-calc">math</span></div>
+    <div class="fn-body">
+      <p class="fn-desc">Aggregates pay across multiple attendance records. The name says "monthly" but there is NO internal month filter — it simply sums whatever records are passed. This means the calling code controls the time range. Returns:</p>
+      <table style="margin:8px 0;">
+        <tr><th>Return Field</th><th>Meaning</th></tr>
+        <tr><td class="col-name">presentDays</td><td>Count of Present records</td></tr>
+        <tr><td class="col-name">halfDays</td><td>Count of Half Day records</td></tr>
+        <tr><td class="col-name">absentDays</td><td>Count of Absent records</td></tr>
+        <tr><td class="col-name">totalBase</td><td>Sum of base pay (Present + HalfDay)</td></tr>
+        <tr><td class="col-name">totalOT</td><td>Sum of OT pay</td></tr>
+        <tr><td class="col-name">totalTA</td><td>Sum of travel allowance</td></tr>
+        <tr><td class="col-name">totalKm</td><td>Sum of km travelled</td></tr>
+        <tr><td class="col-name">totalAdvance</td><td>Sum of advances given (deducted)</td></tr>
+        <tr><td class="col-name">totalSitePurchase</td><td>Sum of site purchases (reimbursed)</td></tr>
+        <tr><td class="col-name">totalSalary</td><td>= totalBase + totalOT + totalTA + totalSitePurchase − totalAdvance</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">calculateSiteBill({...})</span><span class="fn-file">calculations.js</span><span class="tag tag-calc">math</span></div>
+    <div class="fn-body">
+      <p class="fn-desc">Final site bill total. All components are summed; materialReturn is subtracted.</p>
+      <div class="code">totalBill = staffSalary + otPay + travelAllowance + foodAllowance<br>
+           + transportAllowance + materialCost + extraCosts − materialReturn</div>
+    </div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">countWorkingDays(startDate, endDate)</span><span class="fn-file">calculations.js</span><span class="tag tag-calc">math</span></div>
+    <div class="fn-body"><p class="fn-desc">Counts days between two dates, excluding Fridays (Gulf weekend). If endDate is empty, counts up to today. Used to display "working days" in the site bill detail view.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">buildDailyStaffCounts(records, assignedStaffIds, siteName, startDate)</span><span class="fn-file">calculations.js</span><span class="tag tag-calc">math</span></div>
+    <div class="fn-body"><p class="fn-desc">Groups attendance records by date and counts how many assigned staff were Present or Half Day each day. Returns <code>[{date, staffCount}]</code> sorted by date. Used to show the daily manpower count table in the site bill detail.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">formatCurrency(n)</span><span class="fn-file">calculations.js</span><span class="tag tag-util">format</span></div>
+    <div class="fn-body"><p class="fn-desc">Formats a number as Indian locale currency string: <code>₹ 1,23,456.50</code>. Uses <code>toLocaleString('en-IN')</code>.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">getTodayString()</span><span class="fn-file">calculations.js</span><span class="tag tag-util">format</span></div>
+    <div class="fn-body"><p class="fn-desc">Returns today's date as a zero-padded "YYYY-MM-DD" string. Used everywhere a current date is needed.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">generateId()</span><span class="fn-file">calculations.js</span><span class="tag tag-util">util</span></div>
+    <div class="fn-body"><p class="fn-desc">Generates a simple pseudo-random ID in the format <code>"xxxx-xxxx-xxxx"</code> using hex characters. Used as primary keys for new Staff, Site, and expense entry records.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ 6. PDF SERVICE -->
+<div class="page chapter" id="pdf">
+  <div class="chapter-header">
+    <span class="num">06</span>
+    <h2>PDF Export Service</h2>
+    <p>src/services/pdfService.js — HTML template generation + expo-print + expo-sharing</p>
+  </div>
+
+  <p>All PDFs are generated by building an HTML string, rendering it to a PDF file with <code>expo-print</code>, and then sharing the file with <code>expo-sharing</code>. The company branding (Assaqf Technical Services L.L.C, gold/brown colour scheme) is embedded in the HTML template.</p>
+
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">siteBillHtml(title, body)</span><span class="fn-file">pdfService.js</span><span class="tag tag-pdf">template</span></div>
+    <div class="fn-body"><p class="fn-desc">The master HTML template for all PDFs. Injects the company header (ASSAQF branding with gold gradient), the document title, the body content, and a footer. Contains all CSS styles for tables, section titles, summary boxes, and colour-coded rows. Used by all three PDF export functions.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">buildCalendarHtml(records, year, month)</span><span class="fn-file">pdfService.js</span><span class="tag tag-pdf">template</span></div>
+    <div class="fn-body"><p class="fn-desc">Builds an HTML table calendar grid for a staff member's monthly attendance. Colour-codes each day cell: green (Present), orange (Half Day), red (Absent), grey (no data). Shows OT hours in yellow if &gt;0. Includes a colour legend below.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">formatDateLabel(dateValue)</span><span class="fn-file">pdfService.js</span><span class="tag tag-pdf">format</span></div>
+    <div class="fn-body"><p class="fn-desc">Converts "2026-05-07" to a human-readable label like "07 May" for use in PDF tables. Handles both YYYY-MM-DD and JS Date strings.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">exportStaffReportPDF({staffName, dailySalary, monthLabel, summary, records, year, month})</span><span class="fn-file">pdfService.js</span><span class="tag tag-pdf">export</span></div>
+    <div class="fn-body"><p class="fn-desc">Generates a single staff salary report PDF. Includes: attendance calendar, summary table (Present/Half/Absent counts), earnings breakdown (Base, OT, TA, Advance, Net), and a daily attendance log table. Calls <code>Print.printToFileAsync()</code> then <code>Sharing.shareAsync()</code>.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">exportAllStaffReportPDF({reports, monthLabel})</span><span class="fn-file">pdfService.js</span><span class="tag tag-pdf">export</span></div>
+    <div class="fn-body"><p class="fn-desc">Generates a combined report for ALL staff in one PDF. Shows grand totals box, component breakdown table, and a staff-wise breakdown with daily attendance sub-rows for each person.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">exportSiteBillPDF({siteName, startDate, endDate, billData, ...})</span><span class="fn-file">pdfService.js</span><span class="tag tag-pdf">export</span></div>
+    <div class="fn-body"><p class="fn-desc">Generates the site billing PDF. Includes: site info bar, daily staff count table, all expense categories (food, transport, material with CREDIT badges, extra costs, material returns), shop balance section, total bill summary box, quotation/profit/loss/balance-to-collect section. Material credit entries are highlighted with a red CREDIT badge.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">exportSchedulePDF({date, siteSummary})</span><span class="fn-file">pdfService.js</span><span class="tag tag-pdf">export</span></div>
+    <div class="fn-body"><p class="fn-desc">Generates a daily schedule PDF showing which staff are assigned to which site for the given date.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ 7. ALERT -->
+<div class="page chapter" id="alert">
+  <div class="chapter-header">
+    <span class="num">07</span>
+    <h2>Alert Utility</h2>
+    <p>src/utils/alert.js — cross-platform alert wrapper</p>
+  </div>
+
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">showAlert(title, message, buttons)</span><span class="fn-file">alert.js</span><span class="tag tag-util">util</span></div>
+    <div class="fn-body"><p class="fn-desc">Cross-platform alert wrapper. On native (iOS/Android) it uses <code>Alert.alert()</code>. On web it uses <code>window.alert()</code> / <code>window.confirm()</code> to simulate button choices. Handles 1-button, 2-button (confirm-style), and 3+-button (sequential confirms) patterns.</p></div>
+  </div>
+  <div class="fn-card no-break">
+    <div class="fn-header"><span class="fn-name">showError(title, message)</span><span class="fn-file">alert.js</span><span class="tag tag-util">util</span></div>
+    <div class="fn-body"><p class="fn-desc">Convenience wrapper around <code>showAlert</code> for simple error/validation messages with just an OK button. Used extensively in all screens for field validation errors.</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ 8. DATA FLOW -->
+<div class="page chapter" id="dataflow">
+  <div class="chapter-header">
+    <span class="num">08</span>
+    <h2>Data Flow Diagrams</h2>
+    <p>How data moves through the app</p>
+  </div>
+
+  <h3>Attendance → Site Bill Salary Flow</h3>
+  <div class="flow">
+    <div class="step"><div class="step-num">1</div><div class="step-content"><div class="step-title">User marks attendance</div><div class="step-desc">AttendanceCard calls emitChange() → handleUpdate() in AttendanceScreen</div></div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="step-num">2</div><div class="step-content"><div class="step-title">upsertAttendance(record)</div><div class="step-desc">Saved to Realm as AttendanceRecord with composite _id: "2026-05-07_staffId"</div></div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="step-num">3</div><div class="step-content"><div class="step-title">SiteBillScreen loads</div><div class="step-desc">getAttendanceRecords() returns ALL records. Filtered by siteName + startDate + monthKey (current bug: monthly filter active)</div></div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="step-num">4</div><div class="step-content"><div class="step-title">calculateStaffMonthlySalary(dailySalary, records)</div><div class="step-desc">Sums base, OT, TA from the filtered records for each assigned staff member</div></div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="step-num">5</div><div class="step-content"><div class="step-title">calculateSiteBill(billData)</div><div class="step-desc">Adds salary totals + all expense category totals − materialReturn = Total Bill</div></div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="step-num">6</div><div class="step-content"><div class="step-title">UI renders bill card</div><div class="step-desc">setBills(result) updates state → FlatList re-renders all site cards</div></div></div>
+  </div>
+
+  <h3>New Site → Site Bill Expense Flow</h3>
+  <div class="flow">
+    <div class="step"><div class="step-num">1</div><div class="step-content"><div class="step-title">CreateSiteScreen saves</div><div class="step-desc">addSite(siteObj) → stored in Realm Site collection</div></div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="step-num">2</div><div class="step-content"><div class="step-title">SiteBillScreen.loadData()</div><div class="step-desc">getSiteList() returns the new site. monthKey = toMonthKey(site.startDate)</div></div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="step-num">3</div><div class="step-content"><div class="step-title">getSiteExpenses(siteId, monthKey)</div><div class="step-desc">No expense record exists yet → auto-creates empty SiteExpense document in Realm with all empty lists (Fixed bug: was crashing with null)</div></div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="step-num">4</div><div class="step-content"><div class="step-title">Site appears in bill list</div><div class="step-desc">All costs = ₹0, ready for expense entry</div></div></div>
+  </div>
+
+  <h3>Site Expense Save Flow</h3>
+  <div class="flow">
+    <div class="step"><div class="step-num">1</div><div class="step-content"><div class="step-title">User taps "+ Add" in site detail</div><div class="step-desc">Modal opens, user enters amount/date/label</div></div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="step-num">2</div><div class="step-content"><div class="step-title">handleAddEntry()</div><div class="step-desc">resolveExpenseMonthKey() → getSiteExpenses() reads existing document</div></div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="step-num">3</div><div class="step-content"><div class="step-title">Modify JS array</div><div class="step-desc">New entry pushed to the relevant list (e.g. expenses.foodEntries.push({...}))</div></div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="step-num">4</div><div class="step-content"><div class="step-title">saveSiteExpenses(expenses)</div><div class="step-desc">Full replacement write to Realm using UpdateMode.All — all embedded lists overwritten</div></div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="step-num">5</div><div class="step-content"><div class="step-title">loadData() called</div><div class="step-desc">Bills state refreshed → UI updates with new totals</div></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ 9. KNOWN ISSUES -->
+<div class="page chapter" id="known">
+  <div class="chapter-header">
+    <span class="num">09</span>
+    <h2>Known Issues &amp; Notes</h2>
+    <p>Bugs fixed, known limitations, and important behaviours</p>
+  </div>
+
+  <h3>Bugs Fixed in This Session</h3>
+
+  <div class="callout callout-info">
+    <span class="callout-icon">✅</span>
+    <div class="callout-text">
+      <strong>Bug 1 — New sites not appearing in Site Bill</strong>
+      <code>toExpensePayload(siteId, month, null)</code> was called with explicit <code>null</code> for new sites, bypassing the <code>= {}</code> default parameter. Crashed on <code>null.foodEntries</code> and broke the entire loadData loop. Fixed: <code>source = source || {}</code>.
+    </div>
+  </div>
+  <div class="callout callout-info">
+    <span class="callout-icon">✅</span>
+    <div class="callout-text">
+      <strong>Bug 2 — Same crash from collectLegacyExpenseMonths(null)</strong>
+      Same null-default issue in the legacy migration helper. Fixed: <code>source = source || {}</code>.
+    </div>
+  </div>
+  <div class="callout callout-info">
+    <span class="callout-icon">✅</span>
+    <div class="callout-text">
+      <strong>Bug 3 — App crashed on existing installs (Schema Mismatch)</strong>
+      Schema changed during Realm migration but <code>schemaVersion</code> was not incremented. Fixed: bumped to <code>schemaVersion: 2</code> with empty <code>migration: () => {}</code>.
+    </div>
+  </div>
+  <div class="callout callout-info">
+    <span class="callout-icon">✅</span>
+    <div class="callout-text">
+      <strong>Bug 4 — Package conflict on device install</strong>
+      Release APK (EAS signed) conflicted with debug APK (local keystore). Resolution: uninstall old APK from device before installing new one. versionCode bumped 15 → 16.
+    </div>
+  </div>
+
+  <h3>Active Issue — Monthly Salary Filter</h3>
+  <div class="callout callout-warn">
+    <span class="callout-icon">⚠️</span>
+    <div class="callout-text">
+      <strong>SiteBillScreen — Salary only counts start month</strong>
+      In <code>loadData()</code>, attendance is filtered with <code>isDateInMonth(r.date, monthKey)</code> where <code>monthKey</code> = site's start month. For a site that started in April and is now in May, only April attendance salary is counted — May salary appears as ₹0 even though attendance records exist. This was previously fixed (filter removed) but the fix was undone. Needs to be reapplied.
+      <br><br><strong>Fix:</strong> Replace the filter line with:
+      <code style="display:block;background:#fff3;border-radius:4px;padding:4px 8px;margin-top:6px;">(!site.startDate || r.date &gt;= site.startDate) &amp;&amp; (!site.endDate || r.date &lt;= site.endDate)</code>
+    </div>
+  </div>
+
+  <h3>Design Notes</h3>
+  <table>
+    <tr><th>Topic</th><th>Behaviour</th></tr>
+    <tr><td>Old AsyncStorage data</td><td>Lost — the @react-native-async-storage package was removed. No migration code exists. All data must be re-entered in the new Realm-based app.</td></tr>
+    <tr><td>Expense keying</td><td>SiteExpense is keyed by <code>siteId_YYYY-MM</code> derived from site's startDate. A site started in April always uses the April key — expenses do NOT reset month-to-month.</td></tr>
+    <tr><td>Staff auto-assign</td><td>When a staff member is given attendance on a site not in their assignedStaff list, they are automatically added. This is a one-way operation (never auto-removed).</td></tr>
+    <tr><td>Site locking</td><td>isFinished = soft lock (can reopen). isClosed = permanent lock (cannot reopen, cannot reset). Both make the bill read-only.</td></tr>
+    <tr><td>Friday exclusion</td><td>countWorkingDays() excludes Fridays — appropriate for Gulf region weekend (Friday is the day off).</td></tr>
+    <tr><td>generateId()</td><td>Uses Math.random() — not cryptographically secure but sufficient for local primary keys. Collision probability is negligible for typical site counts.</td></tr>
+    <tr><td>Realm singleton</td><td>One Realm instance shared across all storage functions. Pre-opened in App.js useEffect to avoid cold-start delays.</td></tr>
+  </table>
+
+  <h3>Build Commands</h3>
+  <table>
+    <tr><th>Command</th><th>Purpose</th></tr>
+    <tr><td class="col-name">npx expo run:android</td><td>Local debug build, auto-installs on USB device</td></tr>
+    <tr><td class="col-name">npm run build:android</td><td>EAS cloud preview APK (same key as previous builds)</td></tr>
+    <tr><td class="col-name">npm run build:android:prod</td><td>EAS cloud production APK</td></tr>
+  </table>
+
+  <div style="margin-top:60px;text-align:center;color:#999;font-size:11px;">
+    <strong style="color:#1a73e8;">SiteTrack Pro</strong> — Project Documentation<br>
+    Assaqf Technical Services L.L.C &nbsp;|&nbsp; Generated May 2026
+  </div>
+</div>
+
+</body>
+</html>

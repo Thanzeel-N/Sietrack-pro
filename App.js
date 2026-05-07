@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { getRealm } from './src/storage/realmStorage';
 
 import DashboardScreen from './src/screens/DashboardScreen';
 import StaffListScreen from './src/screens/StaffListScreen';
@@ -12,6 +13,7 @@ import CreateSiteScreen from './src/screens/CreateSiteScreen';
 import AssignStaffScreen from './src/screens/AssignStaffScreen';
 import StaffReportScreen from './src/screens/StaffReportScreen';
 import SiteBillScreen from './src/screens/SiteBillScreen';
+import ScheduleSiteScreen from './src/screens/ScheduleSiteScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -22,6 +24,12 @@ const screenOptions = {
 };
 
 export default function App() {
+  // Open the Realm database eagerly on app start to avoid cold-start
+  // latency on the first data access.
+  useEffect(() => {
+    getRealm();
+  }, []);
+
   return (
     <NavigationContainer>
       <StatusBar style="light" />
@@ -70,6 +78,11 @@ export default function App() {
           name="SiteBill"
           component={SiteBillScreen}
           options={{ title: 'Site Bill' }}
+        />
+        <Stack.Screen
+          name="ScheduleSite"
+          component={ScheduleSiteScreen}
+          options={{ title: 'Schedule Site' }}
         />
       </Stack.Navigator>
     </NavigationContainer>

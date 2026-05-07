@@ -85,13 +85,15 @@ function siteBillHtml(title, body) {
       .total-row td {
         font-weight: 700;
         font-size: 14px;
-        background: ${BROWN_DARK};
-        color: #fbe8a6;
+        background: ${BROWN_DARK} !important;
+        color: #ffffff !important;
         padding: 10px 12px;
         border: none;
       }
 
       .daily-table td { font-size: 11px; padding: 5px 12px; }
+      tr { page-break-inside: avoid; }
+      .page-break { page-break-before: always; }
 
       .footer {
         margin-top: 30px;
@@ -139,10 +141,98 @@ function staffReportHtml(title, body) {
   return siteBillHtml(title, body);
 }
 
+function formatDateLabel(dateValue) {
+  const raw = String(dateValue || '').trim();
+  const m = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (m) {
+    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    if (!Number.isNaN(d.getTime())) {
+      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+    }
+  }
+  const parsed = new Date(raw);
+  if (!Number.isNaN(parsed.getTime())) {
+    return parsed.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+  }
+  return raw || '—';
+}
+
+/**
+ * Build an HTML calendar grid for a staff member's monthly attendance.
+ */
+function buildCalendarHtml(records, year, month) {
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const firstDayOfWeek = new Date(year, month - 1, 1).getDay();
+  const dayMap = {};
+  const otMap = {};
+  (records || []).forEach((r) => {
+    const day = parseInt(r.date.split('-')[2], 10);
+    dayMap[day] = r.status;
+    if (r.otHours) otMap[day] = r.otHours;
+  });
+
+  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  let headerRow = dayNames.map((d) => `<th style="padding:4px;text-align:center;font-size:10px;background:#f5f5f5;color:#888">${d}</th>`).join('');
+
+  let cells = '';
+  // Empty cells before first day
+  for (let i = 0; i < firstDayOfWeek; i++) {
+    cells += '<td style="padding:4px"></td>';
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const status = dayMap[d];
+    let bg = '#f9f9f9';
+    let color = '#ccc';
+    if (status === 'Present') { bg = '#4caf50'; color = '#fff'; }
+    else if (status === 'Half Day') { bg = '#ff9800'; color = '#fff'; }
+    else if (status === 'Absent') { bg = '#f44336'; color = '#fff'; }
+
+    const ot = otMap[d];
+    const otLabel = ot > 0 ? `<div style="font-size:7px;margin-top:1px;color:#ffeb3b;font-weight:700">${ot}</div>` : '';
+
+    cells += `<td style="padding:2px;text-align:center;background:${bg};color:${color};border-radius:4px;font-size:11px;font-weight:600;vertical-align:middle">${d}${otLabel}</td>`;
+
+    if ((firstDayOfWeek + d) % 7 === 0 && d < daysInMonth) {
+      cells += '</tr><tr>';
+    }
+  }
+
+  return `
+    <table style="width:100%;border-collapse:separate;border-spacing:3px;margin-top:8px">
+      <tr>${headerRow}</tr>
+      <tr>${cells}</tr>
+    </table>
+    <div style="display:flex;gap:16px;margin-top:6px;font-size:9px;color:#888">
+      <span><span style="display:inline-block;width:10px;height:10px;background:#4caf50;border-radius:5px;margin-right:3px"></span> Present</span>
+      <span><span style="display:inline-block;width:10px;height:10px;background:#ff9800;border-radius:5px;margin-right:3px"></span> Half Day</span>
+      <span><span style="display:inline-block;width:10px;height:10px;background:#f44336;border-radius:5px;margin-right:3px"></span> Absent</span>
+      <span><span style="display:inline-block;width:10px;height:10px;background:#f9f9f9;border:1px solid #ddd;border-radius:5px;margin-right:3px"></span> No data</span>
+    </div>`;
+}
+
 /**
  * Generate and share a Staff Attendance Report PDF.
  */
-export async function exportStaffReportPDF({ staffName, dailySalary, monthLabel, summary }) {
+export async function exportStaffReportPDF({ staffName, dailySalary, monthLabel, summary, records, year, month }) {
+  const calendarHtml = (year && month) ? buildCalendarHtml(records, year, month) : '';
+
+  const dailyRows = (records || [])
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((r) => {
+      const dateLabel = formatDateLabel(r.date);
+      const statusColor = r.status === 'Present' ? '#4caf50' : r.status === 'Half Day' ? '#ff9800' : '#f44336';
+      return `<tr>
+        <td>${dateLabel}</td>
+        <td style="color:${statusColor};font-weight:600">${r.status}</td>
+        <td>${r.siteName || '—'}</td>
+        <td>${r.otHours || 0}</td>
+        <td>${r.taKm || 0}</td>
+        <td>${r.sitePurchaseAmount > 0 ? formatCurrency(r.sitePurchaseAmount) : '—'}</td>
+        <td>${r.advance > 0 ? formatCurrency(r.advance) : '—'}</td>
+      </tr>`;
+    })
+    .join('');
+
   const body = `
     <div class="info-bar">
       <span><strong>Staff:</strong> ${staffName}</span>
@@ -150,6 +240,10 @@ export async function exportStaffReportPDF({ staffName, dailySalary, monthLabel,
       <span><strong>Month:</strong> ${monthLabel}</span>
     </div>
     <div class="content">
+      ${calendarHtml ? `
+      <div class="section-title">Attendance Calendar</div>
+      ${calendarHtml}` : ''}
+
       <div class="section-title">Attendance Summary</div>
       <table>
         <tr><th>Metric</th><th>Value</th></tr>
@@ -164,9 +258,19 @@ export async function exportStaffReportPDF({ staffName, dailySalary, monthLabel,
         <tr><td>Base Salary</td><td>${formatCurrency(summary.totalBase)}</td></tr>
         <tr><td>OT Hours</td><td>${summary.totalOTHours} hrs</td></tr>
         <tr><td>OT Pay</td><td>${formatCurrency(summary.totalOT)}</td></tr>
+        <tr><td>Total KM Travelled</td><td>${summary.totalKm || 0} km</td></tr>
         <tr><td>Travel Allowance</td><td>${formatCurrency(summary.totalTA)}</td></tr>
-        <tr class="total-row"><td>Total Salary</td><td>${formatCurrency(summary.totalSalary)}</td></tr>
+        ${(summary.totalSitePurchase || 0) > 0 ? `<tr><td style="color:#6a1b9a">Site Purchase (+)</td><td style="color:#6a1b9a">${formatCurrency(summary.totalSitePurchase)}</td></tr>` : ''}
+        ${(summary.totalAdvance || 0) > 0 ? `<tr><td style="color:#e65100">Advance (−)</td><td style="color:#e65100">${formatCurrency(summary.totalAdvance)}</td></tr>` : ''}
+        <tr class="total-row"><td>Net Salary</td><td>${formatCurrency(summary.totalSalary)}</td></tr>
       </table>
+
+      ${dailyRows ? `
+      <div class="section-title">Daily Attendance Log</div>
+      <table class="daily-table">
+        <tr><th>Date</th><th>Status</th><th>Site</th><th>OT Hrs</th><th>TA KM</th><th>Purchase</th><th>Advance</th></tr>
+        ${dailyRows}
+      </table>` : ''}
     </div>`;
 
   const html = staffReportHtml(`Staff Report`, body);
@@ -175,48 +279,241 @@ export async function exportStaffReportPDF({ staffName, dailySalary, monthLabel,
 }
 
 /**
+ * Generate and share an All Staff Report PDF with totals.
+ */
+export async function exportAllStaffReportPDF({ reports, monthLabel }) {
+  const grandTotal = reports.reduce(
+    (acc, r) => ({
+      totalSalary: acc.totalSalary + r.summary.totalSalary,
+      totalBase: acc.totalBase + r.summary.totalBase,
+      totalOT: acc.totalOT + r.summary.totalOT,
+      totalTA: acc.totalTA + r.summary.totalTA,
+      totalKm: acc.totalKm + (r.summary.totalKm || 0),
+      totalAdvance: acc.totalAdvance + (r.summary.totalAdvance || 0),
+      totalSitePurchase: acc.totalSitePurchase + (r.summary.totalSitePurchase || 0),
+    }),
+    { totalSalary: 0, totalBase: 0, totalOT: 0, totalTA: 0, totalKm: 0, totalAdvance: 0, totalSitePurchase: 0 }
+  );
+
+  const staffRows = reports
+    .map((r) => {
+      const dailyDetails = (r.records || [])
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .map((rec) => {
+          const dateLabel = formatDateLabel(rec.date);
+          const statusColor = rec.status === 'Present' ? '#4caf50' : rec.status === 'Half Day' ? '#ff9800' : '#f44336';
+          return `<tr class="sub-row">
+            <td>${dateLabel}</td>
+            <td style="color:${statusColor}">${rec.status}</td>
+            <td colspan="4">${rec.siteName || '—'}</td>
+            <td>${rec.sitePurchaseAmount > 0 ? `${formatCurrency(rec.sitePurchaseAmount)}${rec.sitePurchaseNote ? ` (${rec.sitePurchaseNote})` : ''}` : ''}</td>
+            <td>${rec.advance > 0 ? formatCurrency(rec.advance) : ''}</td>
+            <td></td>
+          </tr>`;
+        })
+        .join('');
+
+      return `
+        <tr style="background:#f0f0f0">
+          <td style="font-weight:700">${r.staff.name}</td>
+          <td>${r.summary.presentDays}P / ${r.summary.halfDays}H / ${r.summary.absentDays}A</td>
+          <td>${formatCurrency(r.summary.totalBase)}</td>
+          <td>${formatCurrency(r.summary.totalOT)}</td>
+          <td>${formatCurrency(r.summary.totalTA)}</td>
+          <td>${r.summary.totalKm || 0} km</td>
+          <td style="color:#6a1b9a">${(r.summary.totalSitePurchase || 0) > 0 ? formatCurrency(r.summary.totalSitePurchase) : '—'}</td>
+          <td style="color:#e65100">${(r.summary.totalAdvance || 0) > 0 ? formatCurrency(r.summary.totalAdvance) : '—'}</td>
+          <td style="font-weight:700">${formatCurrency(r.summary.totalSalary)}</td>
+        </tr>
+        ${dailyDetails}`;
+    })
+    .join('');
+
+  const body = `
+    <div class="info-bar">
+      <span><strong>Report:</strong> All Staff Summary</span>
+      <span><strong>Month:</strong> ${monthLabel}</span>
+      <span><strong>Staff Count:</strong> ${reports.length}</span>
+    </div>
+    <div class="content">
+      <div class="summary-box">
+        <span class="label">Grand Total (All Staff)</span>
+        <span class="amount">${formatCurrency(grandTotal.totalSalary)}</span>
+      </div>
+
+      <div class="section-title">Totals Breakdown</div>
+      <table>
+        <tr><th>Component</th><th>Amount</th></tr>
+        <tr><td>Total Base Salary</td><td>${formatCurrency(grandTotal.totalBase)}</td></tr>
+        <tr><td>Total OT Pay</td><td>${formatCurrency(grandTotal.totalOT)}</td></tr>
+        <tr><td>Total KM Travelled</td><td>${grandTotal.totalKm} km</td></tr>
+        <tr><td>Total Travel Allowance</td><td>${formatCurrency(grandTotal.totalTA)}</td></tr>
+        ${grandTotal.totalSitePurchase > 0 ? `<tr><td style="color:#6a1b9a">Total Site Purchase (+)</td><td style="color:#6a1b9a">${formatCurrency(grandTotal.totalSitePurchase)}</td></tr>` : ''}
+        ${grandTotal.totalAdvance > 0 ? `<tr><td style="color:#e65100">Total Advance (−)</td><td style="color:#e65100">${formatCurrency(grandTotal.totalAdvance)}</td></tr>` : ''}
+        <tr class="total-row"><td>NET TOTAL</td><td>${formatCurrency(grandTotal.totalSalary)}</td></tr>
+      </table>
+
+      <div class="section-title">Staff-wise Breakdown</div>
+      <table>
+        <tr>
+          <th>Staff</th><th>Attendance</th><th>Base</th><th>OT</th><th>TA</th><th>KM</th><th>Purchase</th><th>Advance</th><th>Net</th>
+        </tr>
+        ${staffRows}
+      </table>
+    </div>`;
+
+  const html = siteBillHtml(`All Staff Report`, body);
+  const { uri } = await Print.printToFileAsync({ html });
+  await Sharing.shareAsync(uri);
+}
+
+/**
  * Generate and share a Site Bill PDF.
  */
-export async function exportSiteBillPDF({ siteName, startDate, endDate, billData, totalBill, expenses, workingDays, dailyStaff, monthLabel }) {
+export async function exportSiteBillPDF({ siteName, startDate, endDate, billData, totalBill, expenses, workingDays, dailyStaff, monthLabel, quotationAmount, siteAdvance, profitLoss, balanceToCollect, isFinished, finishedDate }) {
   const foodRows = (expenses?.foodEntries || [])
-    .map((e) => `<tr class="sub-row"><td>${e.date}</td><td>${formatCurrency(e.amount)}</td></tr>`)
+    .map((e) => `<tr class="sub-row"><td>${e.date}</td><td></td><td></td><td>${formatCurrency(e.amount)}</td></tr>`)
+    .join('');
+
+  const transportRows = (expenses?.transportEntries || [])
+    .map((e) => `<tr class="sub-row"><td>${e.date}</td><td></td><td></td><td>${formatCurrency(e.amount)}</td></tr>`)
     .join('');
 
   const materialRows = (expenses?.materialEntries || [])
-    .map((e) => `<tr class="sub-row"><td>${e.name}</td><td>${formatCurrency(e.amount)}</td></tr>`)
+    .map((e) => `<tr class="sub-row">
+      <td>${e.name}${e.isCredit ? ' <span style="color:#c62828;font-size:9px;font-weight:700;background:#fce4ec;padding:1px 4px;border-radius:3px">CREDIT</span>' : ''}${e.date ? ` <span style="color:#aaa;font-size:9px">(${e.date})</span>` : ''}</td>
+      <td style="text-align:center">${e.qty || '—'}</td>
+      <td style="text-align:center">${e.rate ? formatCurrency(e.rate) : '—'}</td>
+      <td>${formatCurrency(e.amount)}</td>
+    </tr>`)
     .join('');
 
   const extraRows = (expenses?.extraCosts || [])
-    .map((e) => `<tr class="sub-row"><td>${e.reason}</td><td>${formatCurrency(e.amount)}</td></tr>`)
+    .map((e) => `<tr class="sub-row"><td>${e.reason}</td><td></td><td></td><td>${formatCurrency(e.amount)}</td></tr>`)
+    .join('');
+
+  const materialReturnRows = (expenses?.materialReturns || [])
+    .map((e) => `<tr class="sub-row">
+      <td>${e.name}${e.date ? ` <span style="color:#aaa;font-size:9px">(${e.date})</span>` : ''}</td>
+      <td style="text-align:center">${e.qty || '—'}</td>
+      <td style="text-align:center">${e.rate ? formatCurrency(e.rate) : '—'}</td>
+      <td style="color:#2e7d32">${formatCurrency(e.amount)}</td>
+    </tr>`)
+    .join('');
+
+  const advanceRows = (expenses?.siteAdvances || [])
+    .map((e) => `<tr class="sub-row">
+      <td>${e.date}</td>
+      <td></td>
+      <td>${formatCurrency(e.amount)}</td>
+    </tr>`)
     .join('');
 
   const dailyStaffRows = (dailyStaff || [])
     .map((d) => `<tr><td>${d.date}</td><td>${d.staffCount}</td></tr>`)
     .join('');
 
+  const profitColor = (profitLoss || 0) >= 0 ? '#2e7d32' : '#c62828';
+  const hasMaterialDetails = (expenses?.materialEntries || []).length > 0;
+  const hasMaterialReturnDetails = (expenses?.materialReturns || []).length > 0;
+
+  const totalShopCredit = (expenses?.materialEntries || []).filter((e) => e.isCredit).reduce((s, e) => s + (e.amount || 0), 0);
+  const shopPaymentRows = (expenses?.shopPayments || [])
+    .map((e) => `<tr class="sub-row"><td>${e.date}</td><td>${formatCurrency(e.amount)}</td></tr>`)
+    .join('');
+  const totalShopPaid = (expenses?.shopPayments || []).reduce((s, e) => s + (e.amount || 0), 0);
+  const shopBalance = totalShopCredit - totalShopPaid;
+  const hasShopCredit = totalShopCredit > 0;
+
   const body = `
     <div class="info-bar">
-      <span><strong>Site:</strong> ${siteName}</span>
+      <span><strong>Site:</strong> ${siteName}${isFinished ? ' ✅ Finished' : ''}</span>
       <span><strong>Period:</strong> ${startDate || 'N/A'} → ${endDate || 'Ongoing'}</span>
       <span><strong>Month:</strong> ${monthLabel || ''}</span>
       <span><strong>Working Days:</strong> ${workingDays || 0}</span>
     </div>
     <div class="content">
-      <div class="section-title">Cost Breakdown</div>
+      ${isFinished ? `<div style="background:#e8f5e9;padding:10px 16px;border-radius:8px;margin-bottom:16px;font-size:13px;color:#2e7d32">
+        <strong>Site Finished</strong> on ${finishedDate || 'N/A'}
+      </div>` : ''}
+
+      <div class="section-title">Cost Summary</div>
       <table>
         <tr><th>Component</th><th>Amount</th></tr>
         <tr><td>Staff Salary</td><td>${formatCurrency(billData.staffSalary)}</td></tr>
         <tr><td>Overtime Pay</td><td>${formatCurrency(billData.otPay)}</td></tr>
         <tr><td>Travel Allowance</td><td>${formatCurrency(billData.travelAllowance)}</td></tr>
         <tr><td>Transport Allowance</td><td>${formatCurrency(billData.transportAllowance)}</td></tr>
-        <tr><td><strong>Food Allowance</strong></td><td><strong>${formatCurrency(billData.foodAllowance)}</strong></td></tr>
-        ${foodRows}
-        <tr><td><strong>Material Cost</strong></td><td><strong>${formatCurrency(billData.materialCost)}</strong></td></tr>
-        ${materialRows}
-        <tr><td><strong>Extra Costs</strong></td><td><strong>${formatCurrency(billData.extraCosts || 0)}</strong></td></tr>
-        ${extraRows}
+        <tr><td>Food Allowance</td><td>${formatCurrency(billData.foodAllowance)}</td></tr>
+        <tr><td>Material Cost</td><td>${formatCurrency(billData.materialCost)}</td></tr>
+        <tr><td>Extra Costs</td><td>${formatCurrency(billData.extraCosts || 0)}</td></tr>
+        <tr><td style="color:#2e7d32">Material Return (−)</td><td style="color:#2e7d32">${formatCurrency(billData.materialReturn || 0)}</td></tr>
         <tr class="total-row"><td>TOTAL SITE BILL</td><td>${formatCurrency(totalBill)}</td></tr>
       </table>
+
+      ${hasMaterialDetails ? `
+      <div class="section-title" style="page-break-before:auto">Material Details</div>
+      <table style="page-break-inside:auto">
+        <tr><th>Material</th><th style="text-align:center">Qty</th><th style="text-align:center">Rate</th><th>Amount</th></tr>
+        ${materialRows}
+        <tr style="font-weight:700;background:${BROWN_LIGHT}"><td>Total Material Cost</td><td></td><td></td><td>${formatCurrency(billData.materialCost)}</td></tr>
+      </table>` : ''}
+
+      ${foodRows ? `
+      <div class="section-title">Food Allowance Details</div>
+      <table>
+        <tr><th>Date</th><th></th><th></th><th>Amount</th></tr>
+        ${foodRows}
+        <tr style="font-weight:700;background:${BROWN_LIGHT}"><td>Total Food</td><td></td><td></td><td>${formatCurrency(billData.foodAllowance)}</td></tr>
+      </table>` : ''}
+
+      ${transportRows ? `
+      <div class="section-title">Transport Allowance Details</div>
+      <table>
+        <tr><th>Date</th><th></th><th></th><th>Amount</th></tr>
+        ${transportRows}
+        <tr style="font-weight:700;background:${BROWN_LIGHT}"><td>Total Transport</td><td></td><td></td><td>${formatCurrency(billData.transportAllowance)}</td></tr>
+      </table>` : ''}
+
+      ${extraRows ? `
+      <div class="section-title">Extra Costs Details</div>
+      <table>
+        <tr><th>Reason</th><th></th><th></th><th>Amount</th></tr>
+        ${extraRows}
+        <tr style="font-weight:700;background:${BROWN_LIGHT}"><td>Total Extra</td><td></td><td></td><td>${formatCurrency(billData.extraCosts || 0)}</td></tr>
+      </table>` : ''}
+
+      ${hasShopCredit ? `
+      <div class="section-title">Shop Credit Balance</div>
+      <table>
+        <tr><th>Item</th><th>Amount</th></tr>
+        <tr><td>Total Credit</td><td style="color:#c62828">${formatCurrency(totalShopCredit)}</td></tr>
+        ${shopPaymentRows ? `<tr><th colspan="2" style="text-align:left;padding-top:10px">Payments</th></tr>
+        <tr><th>Date</th><th>Amount</th></tr>
+        ${shopPaymentRows}
+        <tr style="font-weight:700;background:${BROWN_LIGHT}"><td>Total Paid</td><td style="color:#2e7d32">${formatCurrency(totalShopPaid)}</td></tr>` : ''}
+        <tr class="total-row"><td>Shop Balance</td><td style="color:${shopBalance > 0 ? '#c62828' : '#2e7d32'}">${formatCurrency(shopBalance)}</td></tr>
+      </table>` : ''}
+
+      ${hasMaterialReturnDetails ? `
+      <div class="section-title" style="page-break-before:auto">Material Return Details</div>
+      <table style="page-break-inside:auto">
+        <tr><th>Item</th><th style="text-align:center">Qty</th><th style="text-align:center">Rate</th><th>Amount</th></tr>
+        ${materialReturnRows}
+        <tr style="font-weight:700;background:${BROWN_LIGHT}"><td>Total Return</td><td></td><td></td><td style="color:#2e7d32">${formatCurrency(billData.materialReturn || 0)}</td></tr>
+      </table>` : ''}
+
+      ${(quotationAmount || 0) > 0 || advanceRows ? `
+      <div class="section-title">Quotation & Advance</div>
+      <table>
+        <tr><th>Item</th><th>Date</th><th>Amount</th></tr>
+        ${(quotationAmount || 0) > 0 ? `<tr><td style="font-weight:700">Quotation Amount</td><td></td><td style="font-weight:700">${formatCurrency(quotationAmount)}</td></tr>` : ''}
+        ${advanceRows}
+        ${advanceRows ? `<tr style="font-weight:700;background:${BROWN_LIGHT}"><td>Total Advance</td><td></td><td>${formatCurrency(siteAdvance || 0)}</td></tr>` : ''}
+        ${(quotationAmount || 0) > 0 ? `
+        <tr><td style="color:${profitColor};font-weight:700">Profit / Loss</td><td></td><td style="color:${profitColor};font-weight:700">${(profitLoss || 0) >= 0 ? '+' : ''}${formatCurrency(profitLoss || 0)}</td></tr>
+        <tr><td style="font-weight:700">Balance to Collect</td><td></td><td style="font-weight:700;color:#1565c0">${formatCurrency(balanceToCollect || 0)}</td></tr>` : ''}
+      </table>` : ''}
 
       ${dailyStaffRows ? `
       <div class="section-title">Daily Staff Count</div>
@@ -227,6 +524,48 @@ export async function exportSiteBillPDF({ siteName, startDate, endDate, billData
     </div>`;
 
   const html = siteBillHtml(`Site Bill`, body);
+  const { uri } = await Print.printToFileAsync({ html });
+  await Sharing.shareAsync(uri);
+}
+
+/**
+ * Generate and share a Schedule PDF.
+ */
+export async function exportSchedulePDF({ date, siteSummary }) {
+  const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const d = new Date(date);
+  const dayName = dayNames[d.getDay()];
+
+  const siteRows = siteSummary.map((s) => {
+    const staffList = s.staffNames.map((n, i) => `<div style="padding:3px 0;border-bottom:${i < s.staffNames.length - 1 ? '1px solid #eee' : 'none'}">${i + 1}. ${n}</div>`).join('');
+    return `<tr>
+      <td style="font-weight:700;vertical-align:top">${s.siteName}</td>
+      <td>${staffList}</td>
+      <td style="text-align:center;font-weight:700;vertical-align:top">${s.staffNames.length}</td>
+    </tr>`;
+  }).join('');
+
+  const totalStaff = siteSummary.reduce((s, item) => s + item.staffNames.length, 0);
+  const unassignedRows = (siteSummary.find((s) => s.siteName === '__unassigned__') || { staffNames: [] }).staffNames;
+
+  const body = `
+    <div class="info-bar">
+      <span><strong>Date:</strong> ${dayName}, ${date}</span>
+      <span><strong>Total Sites:</strong> ${siteSummary.filter(s => s.siteName !== '__unassigned__').length}</span>
+      <span><strong>Total Staff Assigned:</strong> ${totalStaff}</span>
+    </div>
+    <div class="content">
+      <div class="section-title">Site Schedule</div>
+      <table>
+        <tr><th>Site</th><th>Staff</th><th style="text-align:center">Count</th></tr>
+        ${siteRows}
+        <tr style="font-weight:700;background:${BROWN_LIGHT}">
+          <td>Total</td><td></td><td style="text-align:center">${totalStaff}</td>
+        </tr>
+      </table>
+    </div>`;
+
+  const html = siteBillHtml(`Schedule — ${date}`, body);
   const { uri } = await Print.printToFileAsync({ html });
   await Sharing.shareAsync(uri);
 }

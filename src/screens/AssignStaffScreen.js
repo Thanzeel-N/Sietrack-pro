@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
-import { getStaffList, updateSite } from '../storage/asyncStorage';
+import { getStaffList, updateSite } from '../storage/realmStorage';
 
 export default function AssignStaffScreen({ route, navigation }) {
   const site = route.params.site;
@@ -64,7 +64,7 @@ export default function AssignStaffScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f5f7fa' },
+  container: { flex: 1, backgroundColor: '#f5f7fa', paddingBottom: 60 },
   heading: { fontSize: 20, fontWeight: '700', color: '#222', padding: 20, paddingBottom: 10 },
   list: { paddingHorizontal: 16 },
   row: {

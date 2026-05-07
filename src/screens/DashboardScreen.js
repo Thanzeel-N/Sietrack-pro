@@ -7,8 +7,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { getStaffList } from '../storage/asyncStorage';
-import { getSiteList } from '../storage/asyncStorage';
+import { getStaffList, getSiteList } from '../storage/realmStorage';
 
 export default function DashboardScreen({ navigation }) {
   const [staffCount, setStaffCount] = useState(0);
@@ -31,6 +30,7 @@ export default function DashboardScreen({ navigation }) {
     { title: 'Sites', count: siteCount, icon: '🏗️', screen: 'SiteList', color: '#ff9800' },
     { title: 'Staff Report', count: null, icon: '📊', screen: 'StaffReport', color: '#9c27b0' },
     { title: 'Site Bill', count: null, icon: '💰', screen: 'SiteBill', color: '#00897b' },
+    { title: 'Schedule Site', count: null, icon: '📅', screen: 'ScheduleSite', color: '#e65100' },
   ];
 
   return (
@@ -57,7 +57,7 @@ export default function DashboardScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f5f7fa' },
+  container: { flex: 1, backgroundColor: '#f5f7fa', paddingBottom: 60 },
   content: { padding: 20, paddingTop: 50 },
   heading: { fontSize: 28, fontWeight: '800', color: '#1a73e8' },
   subtitle: { fontSize: 14, color: '#888', marginBottom: 30 },

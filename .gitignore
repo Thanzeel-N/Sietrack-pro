@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native build artifacts
+android/app/build/
+android/app/.cxx/
+android/.gradle/
+android/build/
+ios/build/
+ios/Pods/
+ios/DerivedData/
+
+# Realm database files (local data only)
+default.realm
+default.realm.lock
+default.realm.management/
+*.realm
+*.realm.lock
+*.realm.management/
+
+# JS bundles
+*.jsbundle
+*.jsbundle.map
+
+# Misc
+.DS_Store
+*.log
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+.env
+.env.*
+!.env.example

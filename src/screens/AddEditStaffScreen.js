@@ -4,11 +4,11 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  Alert,
   StyleSheet,
   ScrollView,
 } from 'react-native';
-import { addStaff, updateStaff } from '../storage/asyncStorage';
+import { showError } from '../utils/alert';
+import { addStaff, updateStaff } from '../storage/realmStorage';
 import { generateId } from '../utils/calculations';
 
 export default function AddEditStaffScreen({ route, navigation }) {
@@ -22,9 +22,9 @@ export default function AddEditStaffScreen({ route, navigation }) {
   );
 
   const handleSave = async () => {
-    if (!name.trim()) return Alert.alert('Error', 'Please enter staff name.');
+    if (!name.trim()) return showError('Error', 'Please enter staff name.');
     if (!dailySalary.trim() || isNaN(Number(dailySalary)))
-      return Alert.alert('Error', 'Please enter a valid daily salary.');
+      return showError('Error', 'Please enter a valid daily salary.');
 
     const staffObj = {
       id: existing?.id || generateId(),
@@ -79,7 +79,7 @@ export default function AddEditStaffScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f5f7fa' },
+  container: { flex: 1, backgroundColor: '#f5f7fa', paddingBottom: 60 },
   content: { padding: 20 },
   heading: { fontSize: 24, fontWeight: '700', color: '#222', marginBottom: 24 },
   label: { fontSize: 14, fontWeight: '600', color: '#555', marginBottom: 6, marginTop: 14 },

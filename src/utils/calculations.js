@@ -10,7 +10,7 @@
  * @returns {number}
  */
 export function calculateDailySalary(dailySalary) {
-  return dailySalary;
+  return Number(dailySalary) || 0;
 }
 
 /**
@@ -19,7 +19,7 @@ export function calculateDailySalary(dailySalary) {
  * @returns {number}
  */
 export function calculateHalfDaySalary(dailySalary) {
-  return dailySalary / 2;
+  return (Number(dailySalary) || 0) / 2;
 }
 
 /**
@@ -31,7 +31,7 @@ export function calculateHalfDaySalary(dailySalary) {
  */
 export function calculateOTPay(dailySalary, otHours) {
   if (!otHours || otHours <= 0) return 0;
-  return otHours * (dailySalary / 8);
+  return Number(otHours) * ((Number(dailySalary) || 0) / 8);
 }
 
 /**
@@ -43,7 +43,7 @@ export function calculateOTPay(dailySalary, otHours) {
  */
 export function calculateTravelAllowance(km, rate) {
   if (!km || km <= 0) return 0;
-  return km * rate;
+  return Number(km) * (Number(rate) || 0);
 }
 
 /**
@@ -59,15 +59,16 @@ export function calculateRecordPay(record, dailySalary) {
 
   const otPay = calculateOTPay(dailySalary, record.otHours || 0);
   const taPay = calculateTravelAllowance(record.taKm || 0, record.taRate || 0);
+  const purchasePay = parseFloat(record.sitePurchaseAmount) || 0;
 
-  return { basePay, otPay, taPay, total: basePay + otPay + taPay };
+  return { basePay, otPay, taPay, purchasePay, total: basePay + otPay + taPay + purchasePay };
 }
 
 /**
  * Monthly salary for a single staff member given their attendance records for the month.
  * @param {number} dailySalary
  * @param {Array} records – attendance records for the month
- * @returns {{ presentDays, halfDays, absentDays, totalBase, totalOT, totalTA, totalSalary, totalOTHours }}
+ * @returns {{ presentDays, halfDays, absentDays, totalBase, totalOT, totalTA, totalAdvance, totalSalary, totalOTHours }}
  */
 export function calculateStaffMonthlySalary(dailySalary, records) {
   let presentDays = 0;
@@ -77,6 +78,9 @@ export function calculateStaffMonthlySalary(dailySalary, records) {
   let totalOT = 0;
   let totalTA = 0;
   let totalOTHours = 0;
+  let totalAdvance = 0;
+  let totalSitePurchase = 0;
+  let totalKm = 0;
 
   records.forEach((r) => {
     const pay = calculateRecordPay(r, dailySalary);
@@ -84,6 +88,9 @@ export function calculateStaffMonthlySalary(dailySalary, records) {
     totalOT += pay.otPay;
     totalTA += pay.taPay;
     totalOTHours += r.otHours || 0;
+    totalAdvance += Number(r.advance) || 0;
+    totalSitePurchase += Number(r.sitePurchaseAmount) || 0;
+    totalKm += Number(r.taKm) || 0;
 
     if (r.status === 'Present') presentDays++;
     else if (r.status === 'Half Day') halfDays++;
@@ -98,7 +105,10 @@ export function calculateStaffMonthlySalary(dailySalary, records) {
     totalOT,
     totalOTHours,
     totalTA,
-    totalSalary: totalBase + totalOT + totalTA,
+    totalKm,
+    totalAdvance,
+    totalSitePurchase,
+    totalSalary: totalBase + totalOT + totalTA + totalSitePurchase - totalAdvance,
   };
 }
 
@@ -121,8 +131,9 @@ export function calculateSiteBill({
   transportAllowance = 0,
   materialCost = 0,
   extraCosts = 0,
+  materialReturn = 0,
 }) {
-  return staffSalary + otPay + travelAllowance + foodAllowance + transportAllowance + materialCost + extraCosts;
+  return staffSalary + otPay + travelAllowance + foodAllowance + transportAllowance + materialCost + extraCosts - materialReturn;
 }
 
 /**
@@ -171,10 +182,12 @@ export function countWorkingDays(startDate, endDate) {
  * Build daily staff count from attendance records for a given site's staff.
  * Returns array of { date, staffCount }.
  */
-export function buildDailyStaffCounts(records, assignedStaffIds) {
+export function buildDailyStaffCounts(records, assignedStaffIds, siteName, startDate) {
   const dateMap = {};
   records.forEach((r) => {
     if (!assignedStaffIds.includes(r.staffId)) return;
+    if (siteName && r.siteName !== siteName) return;
+    if (startDate && r.date < startDate) return;
     if (r.status === 'Present' || r.status === 'Half Day') {
       dateMap[r.date] = (dateMap[r.date] || 0) + 1;
     }

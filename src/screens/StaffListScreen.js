@@ -4,11 +4,11 @@ import {
   Text,
   FlatList,
   TouchableOpacity,
-  Alert,
   StyleSheet,
 } from 'react-native';
+import { showAlert } from '../utils/alert';
 import { useFocusEffect } from '@react-navigation/native';
-import { getStaffList, deleteStaff } from '../storage/asyncStorage';
+import { getStaffList, deleteStaff } from '../storage/realmStorage';
 import StaffCard from '../components/StaffCard';
 
 export default function StaffListScreen({ navigation }) {
@@ -22,7 +22,7 @@ export default function StaffListScreen({ navigation }) {
   useFocusEffect(useCallback(() => { loadStaff(); }, []));
 
   const handleDelete = (id) => {
-    Alert.alert('Delete Staff', 'Are you sure you want to delete this staff member?', [
+    showAlert('Delete Staff', 'Are you sure you want to delete this staff member?', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -63,7 +63,7 @@ export default function StaffListScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f5f7fa' },
+  container: { flex: 1, backgroundColor: '#f5f7fa', paddingBottom: 60 },
   list: { padding: 16, paddingBottom: 80 },
   empty: { textAlign: 'center', color: '#999', marginTop: 60, fontSize: 15 },
   fab: {
